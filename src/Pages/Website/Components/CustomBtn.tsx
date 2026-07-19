@@ -1,74 +1,46 @@
 import { motion } from "framer-motion";
 import * as LucideIcon from "lucide-react";
 import { Link } from "react-router-dom";
+import IconComponent from "../../../components/Icon";
 
 interface ButtonProps {
   text?: string;
   startIcon?: keyof typeof LucideIcon;
   endIcon?: keyof typeof LucideIcon;
-  isSolid?: boolean;
   linkpath?: any;
   type?: "submit" | "reset" | "button";
   onClick?: () => void;
   disabled?: boolean;
+  variant?: "destructive" | "solid" | "outline";
 }
 
 const CustomBtn = ({
   text,
   startIcon,
   endIcon,
-  isSolid,
   linkpath,
   type,
   disabled,
   onClick,
+  variant = "solid",
 }: ButtonProps) => {
-  const Icon = (
-    startIcon ? LucideIcon[startIcon] : endIcon ? LucideIcon[endIcon] : null
-  ) as React.ComponentType<any> | null;
-
   const baseClasses = `
-    relative overflow-hidden
-    w-full rounded-full
-    px-8 py-2.5 cursor-pointer
-    text-base sm:text-lg font-medium
-    flex items-center justify-center gap-2.5
-    transition-all duration-300 ease-out
-    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m-accent/50
-    disabled:opacity-50 disabled:cursor-not-allowed
+  p-3 px-10 
+  focus-visible:border-ring focus-visible:ring-ring/50  gap-2 cursor-pointer aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 rounded-full bg-clip-padding text-sm font-medium focus-visible:ring-[3px] aria-invalid:ring-[3px] [&_svg:not([class*='size-'])]:size-4 inline-flex items-center justify-center whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none shrink-0 [&_svg]:shrink-0 outline-none group/button select-none
   `;
 
-  const variantClasses = isSolid
-    ? "bg-m-accent text-white shadow-lg hover:shadow-2xl"
-    : "border-2 border-m-accent text-m-accent bg-white hover:bg-m-accent/5";
+  const variantClasses =
+    variant === "solid"
+      ? "bg-primary text-white"
+      : variant === "outline"
+        ? "border border-2 text-m-accent bg-tranparent hover:bg-primary/5"
+        : "text-white bg-destructive";
 
   const content = (
     <>
-      {startIcon && Icon && (
-        <Icon
-          className={`
-             h-8 w-8 rounded-full p-1 border transition-transform duration-300
-            group-hover:-translate-x-0.5
-            ${isSolid ? "text-white" : "text-m-accent"}
-          `}
-        />
-      )}
-      {text && <span className="relative z-10">{text}</span>}
-      {endIcon && Icon && (
-        <Icon
-          className={`
-            h-8 w-8 rounded-full p-1 border transition-transform duration-300
-            group-hover:translate-x-0.5
-            ${isSolid ? "text-white" : "text-m-accent"}
-          `}
-        />
-      )}
-      {/* Shine effect for solid variant */}
-      {isSolid && (
-        <span className="absolute inset-0 -z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-          <span className="absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/20 to-transparent skew-x-12 group-hover:translate-x-full transition-transform duration-700" />
-        </span>
-      )}
+      {startIcon && <IconComponent icon={startIcon} />}
+      {text && <span className="">{text}</span>}
+      {endIcon && <IconComponent icon={endIcon} />}
     </>
   );
 
@@ -77,7 +49,7 @@ const CustomBtn = ({
       type={type}
       disabled={disabled}
       onClick={onClick}
-      whileHover={{ scale: 1.03 }}
+      whileHover={{ scale: 1.01 }}
       whileTap={{ scale: 0.98 }}
       className={`group ${baseClasses} ${variantClasses}`}
     >

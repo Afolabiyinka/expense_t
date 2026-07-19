@@ -17,7 +17,7 @@ const MainLayout = () => {
     return () => lenis.destroy();
   }, []);
   return (
-    <div className="flex justify-center items-center flex-col">
+    <div className="">
       <NavBar />
       <Outlet />
       <Footer />

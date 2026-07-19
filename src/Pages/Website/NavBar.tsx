@@ -66,10 +66,10 @@ const NavBar = () => {
         animate={{}}
         className={`${
           isScrolled
-            ? "backdrop-blur-3xl w-full lg:w-fit fixed top-2  shadow translate-y-2.5 transition-all duration-750 ease-in-out"
+            ? "backdrop-blur-lg w-full lg:w-fit fixed top-2  shadow translate-y-2.5 transition-all duration-750 ease-in-out"
             : "w-full lg:w-fit"
-        } lg:rounded-full rounded-3xl mt-2
-           shadow  z-50  flex justify-between lg:justify-center lg:gap-56 p-3 text-gray-900 w-full ${
+        } lg:rounded-full rounded-3xl mt-3
+           shadow  z-50  flex justify-between lg:justify-center lg:gap-56 p-2  w-full ${
              openNav ? "translate-y-0 " : "translate-y-0"
            }`}
       >

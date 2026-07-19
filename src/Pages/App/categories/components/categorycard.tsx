@@ -16,11 +16,11 @@ const Categorycard = ({ category, onClick }: CategoryCardProps) => {
       animate={{ x: 1 }}
       transition={{ duration: 0.2, ease: "easeOut" }}
       key={category.id}
-      className="flex gap-8 border border-m-accent rounded-full p-3  items-center w-full justify-between  cursor-pointer "
+      className="flex gap-5  rounded-full p-2  items-center w-full justify-between  cursor-pointer "
     >
       <span className="flex items-center justify-center gap-2 h-full">
-        <span className="bg-m-accent h-12 w-12 rounded-full text-white flex justify-center items-center">
-          <IconComponent icon={category.icon} />
+        <span className="bg-primary p-3 rounded-full text-white flex justify-center items-center">
+          <IconComponent icon={category.icon} className="h-5 w-5" />
         </span>
         <h1>{category.title}</h1>
       </span>
@@ -30,7 +30,7 @@ const Categorycard = ({ category, onClick }: CategoryCardProps) => {
           onClick={onClick}
           className="p-2 rounded-full h-10 w-10 flex justify-center items-center hover:bg-m-gray/10"
         >
-          <Trash color="red" className="stroke-[1px]" />
+          <Trash color="red" className="stroke-[1.5px]" />
         </span>
       </Tooltip>
     </motion.span>

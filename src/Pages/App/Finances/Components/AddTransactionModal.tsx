@@ -110,7 +110,7 @@ export default function AddTransactionModal() {
 
               <form onSubmit={handleSubmit} className="flex flex-col gap-4 p-5">
                 <input
-                  className="border p-4 rounded-full border-m-gray/70  focus:outline-none focus:ring-1 focus:ring-m-gray transition-all"
+                  className="border p-4 rounded-ful  focus:outline-none focus:ring-1 focus:ring-m-gray transition-all"
                   placeholder="Title"
                   value={transactionName}
                   onChange={(e) => setTransactionName(e.target.value)}
@@ -125,7 +125,7 @@ export default function AddTransactionModal() {
                     setTransactionAmount(values.floatValue?.toString() || "")
                   }
                   placeholder="Amount"
-                  className="border p-4 rounded-full border-m-gray/70  focus:outline-none focus:ring-1 focus:ring-m-gray transition-all"
+                  className="border p-4 rounded-full  focus:outline-none focus:ring-1 focus:ring-m-gray transition-all"
                 />
 
                 <div>
@@ -146,17 +146,19 @@ export default function AddTransactionModal() {
                       <MenuItem
                         key={category.id}
                         value={category.id}
-                        className="flex gap-2 items-center"
+                        className="p-2"
                         sx={{
                           display: "flex",
                         }}
                       >
-                        {category.icon && (
-                          <span className="w-6 h-6">
-                            <IconComponent icon={category.icon} />
-                          </span>
-                        )}
-                        <span>{category.title}</span>
+                        <div className="flex gap-2">
+                          {category.icon && (
+                            <span className="w-6 h-6">
+                              <IconComponent icon={category.icon} />
+                            </span>
+                          )}
+                          <span>{category.title}</span>
+                        </div>
                       </MenuItem>
                     ))}
                   </Select>

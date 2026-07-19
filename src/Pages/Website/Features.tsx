@@ -36,33 +36,29 @@ const Features: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col lg:flex-row gap-8 px-2 lg:px-10 py-12 w-full">
+    <div className="flex flex-col lg:flex-row gap-8 p-20 w-full min-h-screen">
       <motion.div
         className="flex flex-col gap-5 lg:w-[50%] justify-center"
         initial="hidden"
         whileInView="visible"
-        // onViewportEnter="visible"
         viewport={{ amount: 0.1 }}
       >
-        <h1 className="text-center text-2xl md:text-3xl font-semibold mb-2">
-          Why Choose Our Expense Tracker?
-        </h1>
         <div className="p-1">
           <div className=" flex flex-col gap-7 transition-all">
             {perks.map(({ icon: Icon, name, desc }) => (
               <motion.span
                 variants={itemVariants}
-                className="shadow p-3 rounded-full flex gap-3 justify-start items-center"
+                className="p-3 rounded-full flex gap-2 justify-start items-center"
               >
                 <span>
                   <Icon
                     size={50}
-                    className="rounded-full  bg-m-accent text-white p-1  stroke-[1px]"
+                    className="rounded-full  bg-primary text-white p-3  stroke-[1px]"
                   />
                 </span>
                 <span className="p-1">
                   <h1 className="font-semibold">{name}</h1>
-                  <p className="text-gray-600">{desc}</p>
+                  <p className="text-muted-foreground text-sm">{desc}</p>
                 </span>
               </motion.span>
             ))}

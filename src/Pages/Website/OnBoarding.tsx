@@ -1,19 +1,21 @@
 import welcomeSvg from "../../assets/Svg/undraw_welcome-aboard_y4e9.svg";
-import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { useUser } from "../App/user/hooks/UserContext";
 import { Navigate } from "react-router-dom";
 import ProfilePicUpload from "../App/user/components/ProfilePic";
+import CustomInput from "../../components/CustomInput";
 import CustomBtn from "./Components/CustomBtn";
+import { useEffect } from "react";
 
 const OnBoarding: React.FC = () => {
-  const { user, setUser, handleUser } = useUser();
+  const { setUser, handleUser } = useUser();
+  const user = localStorage.getItem("storedUser") as string;
 
   if (user) {
     return <Navigate to={"/app/finances"} replace />;
   }
   return (
-    <motion.div className="h-full  w-full flex flex-col  justify-center items-center lg:flex-row gap-6 lg:gap-0 px-3 lg:px-10  ">
+    <motion.div className="h-full  w-full flex flex-col min-h-screen justify-center items-center lg:flex-row gap-6 lg:gap-0 px-3 lg:px-10  border">
       <motion.div
         className="w-full h-full lg:w-1/2 flex flex-col mt-6 gap-4 lg:gap-6 justify-center items-center text-center"
         initial={{ y: 100 }}
@@ -36,21 +38,19 @@ const OnBoarding: React.FC = () => {
           </label>
           <span className="flex gap-3 items-center">
             <ProfilePicUpload />
-            <input
-              id="name"
+            <CustomInput
+              startIcon="User"
               type="text"
               value={user}
-              required
-              onChange={(e) => setUser(e.target.value)}
+              onChange={(e) => setUser(e)}
               placeholder="Eg Richard"
-              className="w-[16rem] h-[3.5rem] border border-custom-border focus:ring-1  rounded-full p-3 font-serif bg-inherit outline-0 text-black"
             />
           </span>
-          <CustomBtn text="Continue" isSolid />
+          <CustomBtn text="Continue" type="submit" />
         </form>
       </motion.div>
       <motion.div
-        className="w-full h-full  lg:w-1/2 flex items-center justify-center"
+        className="w-full md:w-1/2 flex justify-center items-center p-8 md:p-12"
         initial={{ y: -30 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.6 }}
@@ -58,7 +58,7 @@ const OnBoarding: React.FC = () => {
         <img
           src={welcomeSvg}
           alt="Welcome aboard animation"
-          className="object-cover md:max-h-[600px] w-full"
+          className="w-full max-w-xs md:max-w-sm lg:max-w-md object-contain"
         />
       </motion.div>
     </motion.div>

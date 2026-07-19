@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Tooltip } from "@mui/material";
 import { Plus } from "lucide-react";
 
-function ProfilePicUpload() {
+function ProfilePicUpload({ id }: { id?: string }) {
   const [profilePic, setProfilePic] = useState(null);
 
   useEffect(() => {
@@ -30,13 +30,13 @@ function ProfilePicUpload() {
       placement="top"
       arrow
     >
-      <div className="flex flex-col items-center gap-3">
+      <div className="flex flex-col items-center gap-3" id={id}>
         <label htmlFor="profile-upload" className="cursor-pointer">
           {profilePic ? (
             <img
               src={profilePic}
               alt="Profile"
-              className="w-12 h-12 rounded-full object-cover hover:opacity-60"
+              className="w-16 h-13 rounded-full object-cover hover:opacity-60"
             />
           ) : (
             <label

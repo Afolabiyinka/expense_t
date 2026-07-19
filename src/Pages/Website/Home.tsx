@@ -1,22 +1,22 @@
 import { motion } from "framer-motion";
-import CustomBotton from "./Components/CustomBotton";
 import CustomBtn from "./Components/CustomBtn";
 
 const Home: React.FC = () => {
   return (
-    <div className="flex flex-col items-center justify-center  w-full gap-6 lg:gap-0 px-3 py-[8rem] text-gray-900">
+    <div className="flex flex-col items-center justify-center min-h-screen  w-full gap-6 lg:gap-0 px-3 py-[8rem]">
       {/* Left Text Section */}
       <motion.div className="w-full lg:w-1/2 flex flex-col items-center justify-center gap-6 text-center">
         <motion.h1
-          className="tracking-wider text-3xl md:text-5xl font-bold font-sans"
+          className="tracking-tight text-4xl font-extrabold leading-[1.1]"
           initial={{ y: 100 }}
           animate={{ y: 0 }}
           transition={{ duration: 0.5 }}
         >
-          Take Charge of Every Naira You Spend.
+          Take Charge of Every <br />
+          Naira You Spend.
         </motion.h1>
         <motion.p
-          className="md:text-2xl text-xl text-gray-600 p-2"
+          className="text-md lg:text-xl text-muted-foreground leading-relaxed max-w-xl mx-auto lg:mx-0 "
           initial={{ y: 100 }}
           animate={{ y: 0 }}
           transition={{ duration: 0.5 }}
@@ -33,7 +33,6 @@ const Home: React.FC = () => {
           <CustomBtn
             text={`Get Started`}
             linkpath={`/onboarding`}
-            isSolid
             endIcon="ArrowRight"
           />
         </motion.span>

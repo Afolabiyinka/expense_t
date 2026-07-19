@@ -1,4 +1,4 @@
-import { Link, useLocation, Outlet } from "react-router-dom";
+import { Link, useLocation, Outlet, NavLink } from "react-router-dom";
 import React, { useState } from "react";
 import { X, Menu, Home, DollarSign, BarChart, Tags } from "lucide-react";
 import { useUser } from "./user/hooks/UserContext";
@@ -10,13 +10,12 @@ import { motion } from "framer-motion";
 const Aside: React.FC = () => {
   const ASIDEITEMS = [
     { name: "Home", icon: Home, path: "/app/finances" },
-    { name: "Finances", icon: DollarSign, path: "/app/transactions" },
-    { name: "Graphs", icon: BarChart, path: "/app/graph" },
+    { name: "Expenses", icon: DollarSign, path: "/app/transactions" },
+    { name: "Graph", icon: BarChart, path: "/app/graph" },
     { name: "Categories", icon: Tags, path: "/app/categories" },
   ];
 
   const [asideOpen, setAsideOpen] = useState(false);
-  const location = useLocation();
   const { user } = useUser();
   const [isEditingInfo, setEditingInfo] = useState<boolean>(false);
 
@@ -31,7 +30,7 @@ const Aside: React.FC = () => {
       {/* Mobile Toggle Button */}
       <button
         onClick={() => setAsideOpen(!asideOpen)}
-        className="block lg:hidden fixed top-3 left-4 z-50 p-3 m-1 rounded-full shadow-lg backdrop-blur-3xl "
+        className="block lg:hidden fixed top-3 left-4 z-50 p-3 m-1 rounded-full  backdrop-blur-3xl "
       >
         {asideOpen ? (
           <X size={30} className="stroke-[1.5px]" />
@@ -50,7 +49,7 @@ const Aside: React.FC = () => {
           ${asideOpen ? "translate-x-0" : "-translate-x-full"}
           lg:relative lg:translate-x-0
           transition-transform duration-300 ease-in-out
-          lg:w-[17rem] w-[20rem] bg-white border border-m-accent p-2 lg:p-4
+          lg:w-[17rem] w-[20rem] bg-white p-2 lg:p-4
            flex flex-col items-start justify-center gap-9
           
           
@@ -68,7 +67,7 @@ const Aside: React.FC = () => {
 
         <div className="w-full">
           <motion.div
-            className="flex items-center justify-start mb-1  border border-m-accent rounded-full w-full py-2 p-3 shadow-sm cursor-pointer hover:bg-m-gray hover:border-m-gray hover:text-white transition-all duration-300"
+            className="flex items-center justify-start z-50 mb-1  border  rounded-full w-full py-2 p-3 bg-white cursor-pointer hover:bg-m-gray hover:text-white transition-all duration-300"
             onClick={() => setEditingInfo(true)}
             whileTap={{ scaleY: 1.1 }}
             transition={{ duration: 0.6 }}
@@ -86,26 +85,39 @@ const Aside: React.FC = () => {
           </div>
         </div>
 
-        <nav className="flex flex-col gap-7 w-full  border border-m-accent rounded-3xl p-2 shadow-sm">
-          {ASIDEITEMS.map(({ name, path, icon: Icon }) => (
-            <Link
-              key={path}
-              to={path}
-              className={`flex items-center gap-3 p-1 transition-all duration-300  rounded-[1.4rem] ${
-                location.pathname === path
-                  ? "shadow-xl transition-all duration-1000 p-3 bg-m-accent text-white stroke-[2px]"
-                  : ""
-              }`}
-              onClick={() => setAsideOpen(false)}
+        <nav className="flex flex-col gap-3 w-full  border  rounded-xl p-2">
+          {ASIDEITEMS.map((navlink) => (
+            <NavLink
+              key={navlink.path}
+              to={navlink.path}
+              className="relative p-3 text-sm"
             >
-              <Icon
-                size={24}
-                className={`${
-                  location.pathname === path ? "stroke-[2px]" : "stroke-[1px]"
-                }`}
-              />
-              <p>{name}</p>
-            </Link>
+              {({ isActive }) => (
+                <>
+                  {isActive && (
+                    <motion.div
+                      layoutId="nav-pill"
+                      className="absolute inset-0 rounded-full bg-foreground/95 border text-sm"
+                      transition={{
+                        type: "spring",
+                        stiffness: 400,
+                        damping: 30,
+                        duration: 1,
+                      }}
+                    />
+                  )}
+
+                  <motion.span
+                    // whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className={`relative z-10 flex items-center gap-2 ${isActive ? "text-background" : ""}`}
+                  >
+                    <navlink.icon className="stroke-[1px]" />
+                    {navlink.name}
+                  </motion.span>
+                </>
+              )}
+            </NavLink>
           ))}
         </nav>
       </motion.div>

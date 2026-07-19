@@ -1,27 +1,30 @@
 import CountUp from "react-countup";
-import { DollarSign } from "lucide-react";
 import { IconButton } from "@mui/material";
 
 interface MoneyCardProps {
   amount: number;
-  income: number;
+  income: boolean;
 }
 
 const MoneyCard = ({ amount, income }: MoneyCardProps) => {
   return (
-    <div>
-      <p className="ml-5">{income ? "Income" : "Spent"}</p>
-      <div className="relative border border-m-gray shadow text-white rounded-full w-[15rem] md:p-3.5  p-2 flex bg-m-dark-accent">
-        <IconButton color={income ? "success" : "error"} size="large">
+    <div className="">
+      {/* <p className="text-sm ml-2 mb-2 text-muted-foreground">
+        {income ? "Income" : "Spent"}
+      </p> */}
+      <div
+        className={`border rounded-full min-w-[12rem] p-1 flex ${income ? "bg-green-900/90 text-white" : "bg-destructive/80 text-white"}`}
+      >
+        <IconButton color={income ? "success" : "error"} size="medium">
           {income ? <p>+</p> : <p>-</p>}
         </IconButton>
-        <span className="flex items-center justify-center  gap-1 text-lg ml-2">
-          <span className="text-[1rem]">₦</span>
+        <span className="flex items-center justify-center gap-1 text-lg">
+          <span className="">₦</span>
           <CountUp
             end={amount}
             duration={0.32}
             separator=","
-            className="text-[1.7rem] tracking-widest"
+            className="text-md font-bold"
           />
         </span>
       </div>

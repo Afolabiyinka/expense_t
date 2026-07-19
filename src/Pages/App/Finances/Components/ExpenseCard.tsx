@@ -1,5 +1,4 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { Trash } from "lucide-react";
 import {
   Tooltip,
   IconButton,
@@ -7,30 +6,19 @@ import {
   AccordionSummary,
   AccordionDetails,
 } from "@mui/material";
-import * as LucideIcon from "lucide-react";
 
 import { NumericFormat } from "react-number-format";
-import { useState } from "react";
 import { useTransactionsHook } from "../Hooks/FinancesContext";
 import IconComponent from "../../../../components/Icon";
+import CustomBtn from "../../../Website/Components/CustomBtn";
 
 const ExpenseCard = ({ transaction }: any) => {
-  const [isHovered, setIsHovered] = useState(false);
-
   const { deleteExpense } = useTransactionsHook();
 
-  function handleClick() {
-    setIsHovered(true);
-    if (isHovered) {
-      setIsHovered(false);
-    }
-  }
-
   return (
-    <div className="rounded-[2.7rem] border border-gray-200 p-1 shadow">
+    <div className="border rounded-2xl">
       <Accordion
         sx={{
-          borderRadius: "1.2rem",
           boxShadow: "none",
           background: "inherit",
         }}
@@ -38,7 +26,7 @@ const ExpenseCard = ({ transaction }: any) => {
         <AccordionSummary>
           <div className="flex items-center justify-between gap-4 relative w-full">
             <div className="flex gap-3 items-center ">
-              <div className="p-3 rounded-full h-13 w-13 flex  items-center bg-m-accent text-white">
+              <div className="rounded-full p-3 flex justify-center items-center bg-muted">
                 <IconComponent icon={transaction.icon} />
               </div>
               <div className="flex flex-col  w-full">
@@ -53,7 +41,7 @@ const ExpenseCard = ({ transaction }: any) => {
               thousandSeparator
               prefix="₦"
               displayType="text"
-              className={`text-xl  ${
+              className={`text-md tracking-tight ${
                 transaction?.status ? "text-red-600" : "text-green-500"
               }`}
             />
@@ -69,14 +57,13 @@ const ExpenseCard = ({ transaction }: any) => {
               transition={{ duration: 0.1, ease: "easeInOut" }}
             >
               <p>{transaction.category}</p>
-              <Tooltip title="Delete expense" placement="top" color="secondary">
-                <IconButton
-                  onClick={() => deleteExpense(transaction.id)}
-                  className="p-2 rounded-full h-12 w-12 flex justify-center items-center bg-m-accent shadow"
-                >
-                  <Trash color="red" className="stroke-[2px]" />
-                </IconButton>
-              </Tooltip>
+
+              <CustomBtn
+                startIcon="Trash"
+                text="Delete"
+                variant="destructive"
+                onClick={() => deleteExpense(transaction.id)}
+              />
             </motion.div>
           </AnimatePresence>
         </AccordionDetails>

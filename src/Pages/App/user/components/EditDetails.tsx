@@ -12,7 +12,7 @@ const EditUserDetails = ({ setEditingInfo }: editUserProps) => {
 
   return (
     <motion.form
-      className="border border-gray-300 p-5 rounded-3xl bg-white absolute  z-50 flex text-center flex-col justify-start items-start gap-5 w-full min-w-sm"
+      className="border bg-muted p-5 rounded-3xl  absolute  z-50 flex text-center flex-col justify-start items-start gap-5 w-full min-w-sm"
       onSubmit={(e) => {
         e.preventDefault();
         setEditingInfo(false);
@@ -32,8 +32,8 @@ const EditUserDetails = ({ setEditingInfo }: editUserProps) => {
         startIcon="User"
         onChange={(e) => setUser(e)}
       />
-      <span className="flex  gap-3  items-center  w-full bg-white">
-        <CustomBtn startIcon="LogOut" type="button" />
+      <span className="flex  gap-3  items-center  w-full">
+        <CustomBtn startIcon="LogOut" type="button" variant="destructive" />
 
         <CustomBtn startIcon="Save" text="Save Changes" type="submit" />
       </span>

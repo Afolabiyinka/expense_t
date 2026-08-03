@@ -3,36 +3,48 @@ import CustomBtn from "./Components/CustomBtn";
 
 const Home: React.FC = () => {
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen  w-full gap-6 lg:gap-0 px-3 py-[8rem]">
-      {/* Left Text Section */}
-      <motion.div className="w-full lg:w-1/2 flex flex-col items-center justify-center gap-6 text-center">
-        <motion.h1
-          className="tracking-tight text-4xl font-extrabold leading-[1.1]"
-          initial={{ y: 100 }}
-          animate={{ y: 0 }}
-          transition={{ duration: 0.5 }}
+    <div className="flex flex-col items-center justify-center min-h-[70vh] w-full px-6">
+      <motion.div className="w-full max-w-2xl flex flex-col items-center text-center gap-6">
+        {/* Eyebrow badge */}
+        <motion.span
+          className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1 text-xs font-medium text-neutral-600"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
         >
-          Take Charge of Every <br />
-          Naira You Spend.
+          💸 Personal finance, simplified
+        </motion.span>
+
+        <motion.h1
+          className="tracking-tight text-4xl sm:text-5xl font-extrabold  leading-[1.1]"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.05 }}
+        >
+          Take charge of every
+          <br />
+          Naira you spend.
         </motion.h1>
+
         <motion.p
-          className="text-md lg:text-xl text-muted-foreground leading-relaxed max-w-xl mx-auto lg:mx-0 "
-          initial={{ y: 100 }}
-          animate={{ y: 0 }}
-          transition={{ duration: 0.5 }}
+          className="text-base sm:text-lg leading-relaxed text-neutral-500 max-w-md"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.1 }}
         >
           Gain deeper insights into your spending habits and make smarter
           financial decisions. Your money journey starts with awareness and ends
-          with control. 📊
+          with control.
         </motion.p>
+
         <motion.span
-          initial={{ y: 100 }}
-          animate={{ y: 0 }}
-          transition={{ duration: 0.5 }}
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.15 }}
         >
           <CustomBtn
-            text={`Get Started`}
-            linkpath={`/onboarding`}
+            text="Get Started"
+            linkpath="/onboarding"
             endIcon="ArrowRight"
           />
         </motion.span>

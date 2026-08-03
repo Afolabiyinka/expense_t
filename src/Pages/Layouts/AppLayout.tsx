@@ -1,4 +1,3 @@
-import { Toaster } from "sonner";
 import Aside from "../App/Sidebar";
 import { Outlet, useNavigate } from "react-router-dom";
 import { useEffect } from "react";
@@ -23,7 +22,7 @@ const AppLayout: React.FC = () => {
           <Header />
         </span>
 
-        <div className="h-full w-full overflow-y-scroll p-1 md:p-2 rounded-xl">
+        <div className="h-full w-full overflow-y-scroll p-1 md:p-3 rounded-2xl  bg-muted min-h-[85vh]">
           <Outlet />
         </div>
       </main>

@@ -1,10 +1,10 @@
 const Graphs: React.FC = () => {
   return (
     <div
-      className="w-full h-full flex flex-col justify-center items-center border 
-   m-1 rounded-2xl text-5xl"
+      className="w-full h-full flex flex-col justify-center items-center 
+     text-xl text-center"
     >
-      I no do again 😭😭😭
+      This section is under construction, please check back later.
     </div>
   );
 };

@@ -36,12 +36,12 @@ function ProfilePicUpload({ id }: { id?: string }) {
             <img
               src={profilePic}
               alt="Profile"
-              className="w-16 h-13 rounded-full object-cover hover:opacity-60"
+              className="w-10 h-10 rounded-full object-cover hover:opacity-60"
             />
           ) : (
             <label
               htmlFor="profile-upload"
-              className="w-14 h-14 rounded-full  flex items-center justify-center border border-custom-border  cursor-pointer font-bold"
+              className="w-10 h-10 rounded-full  flex items-center justify-center border border-custom-border  cursor-pointer font-bold"
             >
               <Plus />
             </label>

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, useLocation, Outlet } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import eTLogo from "../../assets/Icons and Logos/Gemini_Generated_Image_iojhbviojhbviojh.png";
@@ -20,19 +20,16 @@ function NavItems({ onClick }: NavItemsProps) {
 
   return (
     <nav>
-      <ul className="mt-12 mr-12 flex flex-col gap-y-3 lg:mt-2 lg:flex-row lg:items-center justify-center lg:gap-x-6 z-50 ">
+      <ul className="flex flex-col gap-3 mt-12 lg:mt-0 lg:flex-row lg:items-center lg:gap-6">
         {NAVLINKS.map((navlink) => (
-          <li
-            key={navlink.name}
-            className="flex items-center gap-x-2 p-1 text-[0.93rem] font-medium transition-colors duration-1000  group"
-          >
+          <li key={navlink.name} className="text-sm font-medium">
             <Link
               to={navlink.path}
               onClick={onClick}
-              className={` hover:text-gray-500 transition-colors duration-1000 ${
+              className={`transition-colors ${
                 location.pathname === navlink.path
-                  ? "underline underline-offset-4  text-wrap"
-                  : ""
+                  ? "text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {navlink.name}
@@ -43,87 +40,63 @@ function NavItems({ onClick }: NavItemsProps) {
     </nav>
   );
 }
+
 const NavBar = () => {
   const [openNav, setOpenNav] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
-  useState(() => {
-    const handleScroll = () => {
-      const scrollPosition = window.scrollY;
-      setIsScrolled(scrollPosition > 13);
-    };
+  useEffect(() => {
+    const handleScroll = () => setIsScrolled(window.scrollY > 13);
     window.addEventListener("scroll", handleScroll);
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
-  }, [window.location]);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   return (
-    <motion.div className="flex flex-col items-center justify-center relative">
+    <div className="flex justify-center w-full sticky top-0 z-50 px-4 pt-3">
       <motion.div
-        transition={{ duration: 0.6 }}
-        animate={{}}
-        className={`${
-          isScrolled
-            ? "backdrop-blur-lg w-full lg:w-fit fixed top-2  shadow translate-y-2.5 transition-all duration-750 ease-in-out"
-            : "w-full lg:w-fit"
-        } lg:rounded-full rounded-3xl mt-3
-           shadow  z-50  flex justify-between lg:justify-center lg:gap-56 p-2  w-full ${
-             openNav ? "translate-y-0 " : "translate-y-0"
-           }`}
+        transition={{ duration: 0.3 }}
+        className={`flex items-center justify-between w-full lg:w-fit gap-6 p-3 px-6 rounded-full border border-border bg-background/80 backdrop-blur-md transition-shadow ${
+          isScrolled ? "shadow-sm" : ""
+        }`}
       >
-        <div>
-          <a href="/">
-            <img
-              src={eTLogo}
-              alt=""
-              className="h-12 bg-white  rounded-full w-[13rem]  mr-2"
-            />
-          </a>
-        </div>
-        {/* Mobile Nav */}
-        <AnimatePresence>
-          {openNav && (
-            <motion.div
-              className="block lg:hidden"
-              initial={{ y: -20 }}
-              animate={{ y: 0 }}
-              exit={{ y: -20 }}
-              transition={{ duration: 0.2, ease: "easeInOut" }}
-            >
-              <NavItems onClick={() => setOpenNav(false)} />
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <a href="/" className="shrink-0">
+          <img src={eTLogo} alt="Logo" className="h-9 w-auto rounded-full" />
+        </a>
 
-        {/* Desktop Nav */}
+        {/* Desktop nav */}
         <div className="hidden lg:block">
-          <NavItems onClick={() => setOpenNav(!openNav)} />
+          <NavItems onClick={() => {}} />
         </div>
 
-        <span
-          className="block lg:hidden ml-1 mt-1.5 transition-all fixed top-1 right-2 ease-in-out duration-1000 bg-inherit p-2 rounded-full"
+        {/* Mobile toggle */}
+        <button
+          className="lg:hidden p-2 rounded-full hover:bg-muted transition-colors"
           onClick={() => setOpenNav(!openNav)}
+          aria-label="Toggle menu"
         >
           {openNav ? (
-            <X
-              size={30}
-              className={` stroke-[1px] ${
-                openNav ? "active:rotate-180 transition-all duration-1000" : ""
-              }`}
-            />
+            <X size={22} className="stroke-[1.5px] text-foreground" />
           ) : (
-            <Menu
-              size={30}
-              className={`  rounded-md stroke-[1px] ${
-                openNav ? "active:rotate-90 transition-all duration-1000" : ""
-              }`}
-            />
+            <Menu size={22} className="stroke-[1.5px] text-foreground" />
           )}
-        </span>
+        </button>
       </motion.div>
-    </motion.div>
+
+      {/* Mobile nav dropdown */}
+      <AnimatePresence>
+        {openNav && (
+          <motion.div
+            className="lg:hidden absolute top-16 w-[90%] rounded-2xl border border-border bg-background p-4 shadow-sm"
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.2, ease: "easeInOut" }}
+          >
+            <NavItems onClick={() => setOpenNav(false)} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 };
 

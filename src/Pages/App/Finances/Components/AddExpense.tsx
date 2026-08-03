@@ -6,6 +6,7 @@ import { NumericFormat } from "react-number-format";
 import IconComponent from "../../../../components/Icon";
 import CustomInput from "../../../../components/CustomInput";
 import CustomBtn from "../../../Website/Components/CustomBtn";
+
 const AddExpense = () => {
   const {
     transactionAmount,
@@ -38,7 +39,7 @@ const AddExpense = () => {
     e.preventDefault();
 
     if (!transactionName.trim()) {
-      toastError("Pls Add a title");
+      toastError("Please add a title");
       return;
     }
     if (!transactionAmount || transactionAmount === "0") {
@@ -55,6 +56,7 @@ const AddExpense = () => {
 
     handleClose();
   };
+
   return (
     <div>
       <CustomBtn
@@ -65,15 +67,15 @@ const AddExpense = () => {
       />
       {open && (
         <div
-          className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-background/80 z-50 flex items-center justify-center p-4"
           onClick={handleClose}
         >
           <div
-            className="w-full max-w-[500px] h-[250px] sm:h-[350px] md:h-[450px] lg:h-[400px] rounded-2xl  overflow-hidden bg-white"
+            className="w-full max-w-[440px] max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-muted shadow-lg"
             onClick={(e) => e.stopPropagation()}
           >
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4 p-5">
-              <span className="text-xl text-left text-muted-foreground">
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4 p-6">
+              <span className="text-lg font-medium text-left text-foreground">
                 Add a new expense
               </span>
 
@@ -93,17 +95,19 @@ const AddExpense = () => {
                   setTransactionAmount(values.floatValue?.toString() || "")
                 }
                 placeholder="Amount"
-                className="border p-3.5 rounded-full  text-sm focus:outline-none focus:ring-1 focus:ring-ring transition-all"
+                className="border border-border  p-3.5 rounded-full text-sm focus:outline-none focus:ring-1 focus:ring-ring transition-all"
               />
 
               <div className="flex flex-col justify-start text-left">
-                <label id="cat-label" className="text-sm ml-3 mb-2">
+                <label
+                  htmlFor="cat-select"
+                  className="text-sm ml-3 mb-2 text-muted-foreground"
+                >
                   What type of expense
                 </label>
                 <Select
-                  id="cat-label"
+                  id="cat-select"
                   value={selectedCat}
-                  className=""
                   onChange={handleCatChange}
                   fullWidth
                   sx={{
@@ -112,9 +116,9 @@ const AddExpense = () => {
                 >
                   {categories.map((category) => (
                     <MenuItem key={category.id} value={category.id}>
-                      <div className="flex gap-2">
+                      <div className="flex gap-2 items-center">
                         {category.icon && (
-                          <span className="w-6 h-6">
+                          <span className="w-5 h-5">
                             <IconComponent icon={category.icon} />
                           </span>
                         )}
@@ -125,7 +129,7 @@ const AddExpense = () => {
                 </Select>
               </div>
 
-              <div className="flex justify-between items-center mt-4 gap-3">
+              <div className="flex flex-col md:flex-row w-full justify-between items-center mt-4 gap-3">
                 <CustomBtn
                   text="Cancel"
                   type="button"

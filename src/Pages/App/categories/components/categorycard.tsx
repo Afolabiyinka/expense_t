@@ -16,10 +16,10 @@ const Categorycard = ({ category, onClick }: CategoryCardProps) => {
       animate={{ x: 1 }}
       transition={{ duration: 0.2, ease: "easeOut" }}
       key={category.id}
-      className="flex gap-5  rounded-full p-2  items-center w-full justify-between  cursor-pointer "
+      className="flex gap-5  rounded-full p-3  items-center w-full justify-between  cursor-pointer border"
     >
       <span className="flex items-center justify-center gap-2 h-full">
-        <span className="bg-primary p-3 rounded-full text-white flex justify-center items-center">
+        <span className="bg-background/50 p-3 rounded-full flex justify-center items-center">
           <IconComponent icon={category.icon} className="h-5 w-5" />
         </span>
         <h1>{category.title}</h1>

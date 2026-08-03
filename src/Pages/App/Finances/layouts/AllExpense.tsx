@@ -22,7 +22,7 @@ const AllExpense = () => {
     >
       <div className="flex justify-between items-center p-2 flex-col md:flex-row gap-2">
         <h1 className="text-xl font-semibold">Your Expenses</h1>
-        <div className="flex gap-2 items-center">
+        <div className="flex gap-2 items-center flex-col md:flex-row">
           <CustomBtn startIcon="Filter" text="Filter" variant="outline" />
           <AddExpense />
         </div>

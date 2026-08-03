@@ -17,7 +17,7 @@ const MainLayout = () => {
     return () => lenis.destroy();
   }, []);
   return (
-    <div className="">
+    <div className="relative p-3">
       <NavBar />
       <Outlet />
       <Footer />

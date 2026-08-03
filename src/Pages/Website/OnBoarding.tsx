@@ -15,7 +15,7 @@ const OnBoarding: React.FC = () => {
     return <Navigate to={"/app/finances"} replace />;
   }
   return (
-    <motion.div className="h-full  w-full flex flex-col min-h-screen justify-center items-center lg:flex-row gap-6 lg:gap-0 px-3 lg:px-10  border">
+    <motion.div className="h-full  w-full flex flex-col min-h-screen justify-center items-center lg:flex-row gap-6 lg:gap-0 px-3 lg:px-10">
       <motion.div
         className="w-full h-full lg:w-1/2 flex flex-col mt-6 gap-4 lg:gap-6 justify-center items-center text-center"
         initial={{ y: 100 }}

@@ -1,20 +1,25 @@
-import { IconButton } from "@mui/material";
-import CustomInput from "../../components/CustomInput";
 import { useUser } from "./user/hooks/UserContext";
-import { Settings } from "lucide-react";
+import { Search, Settings } from "lucide-react";
+import ThemeToggle from "./user/components/theme-toggle";
+import IconButton from "../Website/Components/IconButton";
+import { useSidebarStore } from "../../store/useSidebar";
+import { useIsMobile } from "../../hooks/useMobile";
 
 const Header = () => {
   const { user } = useUser();
+  const { isOpen, toggleSidebar } = useSidebarStore();
+  const isMobile = useIsMobile();
 
   return (
-    <div className="p-2 border-b w-full h-full flex justify-between items-center">
-      <h1 className="font-bold text-xl">Welcome, {user} 👋</h1>
+    <div className="p-2 w-full h-full flex justify-between items-center">
+      <h1 className="tracking-wide text-sm  md:text-2xl">Welcome, {user} 👋</h1>
 
       <div className="flex gap-2 items-center">
-        <CustomInput startIcon="Search" placeholder="Search here" value="" />
-        <IconButton size="medium">
-          <Settings />
-        </IconButton>
+        <IconButton icon="Search" />
+        {isMobile && (
+          <IconButton icon={isOpen ? "X" : "Menu"} onClick={toggleSidebar} />
+        )}
+        <ThemeToggle />
       </div>
     </div>
   );

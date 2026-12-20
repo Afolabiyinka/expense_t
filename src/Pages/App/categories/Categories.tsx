@@ -3,9 +3,29 @@ import { useTransactionsHook } from "../../../modules/main/hooks/FinancesContext
 import Categorycard from "./components/categorycard";
 import CustomBtn from "../../Website/Components/CustomBtn";
 import IconComponent from "../../../components/Icon";
+import { useState } from "react";
+import AddCategoryModal from "./AddCategoryModal";
+import useToastMessage from "../../../libs/useToastMsg";
+import type { categoriesProps } from "../../../modules/main/hooks/FinancesContext";
+import { Loader2 } from "lucide-react";
 
 const Categories: React.FC = ({}) => {
-  const { categories, deleteCategory } = useTransactionsHook();
+  const { categories, deleteCategory, isLoading, dataError } =
+    useTransactionsHook();
+  const [categoryDialog, setCategoryDialog] = useState<{
+    category?: categoriesProps;
+  } | null>(null);
+  const { toastError } = useToastMessage();
+
+  const handleDelete = async (categoryId: string) => {
+    try {
+      await deleteCategory(categoryId);
+    } catch (error) {
+      toastError(
+        error instanceof Error ? error.message : "Unable to delete category."
+      );
+    }
+  };
 
   return (
     <div className="flex flex-col p-3 md:p-16 items-center gap-10 w-full h-full">
@@ -20,19 +40,43 @@ const Categories: React.FC = ({}) => {
           </p>
         </span>
         <span>
-          <CustomBtn text="Add a new Category" />
+          <CustomBtn
+            text="Add a new Category"
+            onClick={() => setCategoryDialog({})}
+          />
         </span>{" "}
       </div>
+      {dataError && (
+        <p role="alert" className="w-full text-center text-red-600">
+          {dataError}
+        </p>
+      )}
       <div className="w-full rounded-3xl  flex flex-col justify-center gap-6 cursor-pointer">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          {categories.map((category) => (
-            <Categorycard
-              category={category}
-              onClick={() => deleteCategory(category.id)}
-            />
-          ))}
+          {isLoading ? (
+            <p className="col-span-full flex items-center justify-center gap-2">
+              <Loader2 className="h-5 w-5 animate-spin" />
+              Loading categories…
+            </p>
+          ) : categories.length === 0 ? (
+            <p className="col-span-full text-center">No categories yet.</p>
+          ) : (
+            categories.map((category) => (
+              <Categorycard
+                category={category}
+                key={category.id}
+                onEdit={() => setCategoryDialog({ category })}
+                onDelete={() => handleDelete(category.id)}
+              />
+            ))
+          )}
         </div>
       </div>
+      <AddCategoryModal
+        open={categoryDialog !== null}
+        category={categoryDialog?.category}
+        onClose={() => setCategoryDialog(null)}
+      />
     </div>
   );
 };

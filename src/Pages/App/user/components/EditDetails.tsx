@@ -3,19 +3,36 @@ import ProfilePicUpload from "./ProfilePic";
 import { useUser } from "../hooks/UserContext";
 import CustomBtn from "../../../Website/Components/CustomBtn";
 import CustomInput from "../../../../components/CustomInput";
+import { useState } from "react";
+import useToastMessage from "../../../../libs/useToastMsg";
 
 interface editUserProps {
   setEditingInfo: React.Dispatch<React.SetStateAction<boolean>>;
 }
 const EditUserDetails = ({ setEditingInfo }: editUserProps) => {
-  const { user, setUser, handleUser } = useUser();
+  const { user, updateDisplayName, signOut } = useUser();
+  const [displayName, setDisplayName] = useState(user);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const { toastError, toastSuccess } = useToastMessage();
 
   return (
     <motion.form
       className="border bg-muted p-5 rounded-3xl  absolute  z-50 flex text-center flex-col justify-start items-start gap-5 w-full min-w-sm"
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
-        setEditingInfo(false);
+        setIsSaving(true);
+        try {
+          await updateDisplayName(displayName);
+          toastSuccess("Your name was updated.");
+          setEditingInfo(false);
+        } catch (error) {
+          toastError(
+            error instanceof Error ? error.message : "Unable to update your name."
+          );
+        } finally {
+          setIsSaving(false);
+        }
       }}
       initial={{ y: -100 }}
       animate={{ y: -100 }}
@@ -28,14 +45,39 @@ const EditUserDetails = ({ setEditingInfo }: editUserProps) => {
       </span>
       <CustomInput
         type="text"
-        value={user}
+        value={displayName}
         startIcon="User"
-        onChange={(e) => setUser(e)}
+        onChange={setDisplayName}
       />
       <span className="flex  gap-3  items-center  w-full">
-        <CustomBtn startIcon="LogOut" type="button" variant="destructive" />
+        <CustomBtn
+          startIcon="LogOut"
+          text="Sign out"
+          type="button"
+          variant="destructive"
+          loading={isSigningOut}
+          disabled={isSaving}
+          onClick={async () => {
+            setIsSigningOut(true);
+            try {
+              await signOut();
+            } catch (error) {
+              toastError(
+                error instanceof Error ? error.message : "Unable to sign out."
+              );
+            } finally {
+              setIsSigningOut(false);
+            }
+          }}
+        />
 
-        <CustomBtn startIcon="Save" text="Save Changes" type="submit" />
+        <CustomBtn
+          startIcon="Save"
+          text={isSaving ? "Saving…" : "Save Changes"}
+          type="submit"
+          loading={isSaving}
+          disabled={isSigningOut}
+        />
       </span>
     </motion.form>
   );

@@ -6,6 +6,8 @@ interface InputProps {
   startIcon: keyof typeof LucideIcon;
   type?: string;
   placeholder?: string;
+  id?: string;
+  minLength?: number;
   onChange?: (val: string) => void;
   value: string | undefined;
 }
@@ -14,6 +16,8 @@ const CustomInput = ({
   startIcon,
   placeholder,
   type,
+  id,
+  minLength,
   onChange,
   value,
   ...props
@@ -24,7 +28,9 @@ const CustomInput = ({
     <span className="w-full flex p-3.5 items-center px-4 gap-2 rounded-4xl border">
       <IconComponent icon={startIcon} className="size-5" />
       <input
+        id={id}
         required
+        minLength={minLength}
         className="h-full w-full border-0 outline-0  text-sm"
         placeholder={placeholder}
         onChange={(e) => onChange?.(e.target.value)}

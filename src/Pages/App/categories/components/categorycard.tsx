@@ -1,15 +1,29 @@
 import React from "react";
 import { motion } from "framer-motion";
 import IconComponent from "../../../../components/Icon";
-import { Trash } from "lucide-react";
 import { Tooltip } from "@mui/material";
+import { Loader2, Trash } from "lucide-react";
+import type { categoriesProps } from "../../../../modules/main/hooks/FinancesContext";
 
 interface CategoryCardProps {
-  category: any;
-  onClick: () => void;
+  category: categoriesProps;
+  onEdit: () => void;
+  onDelete: () => Promise<void>;
 }
 
-const Categorycard = ({ category, onClick }: CategoryCardProps) => {
+const Categorycard = ({ category, onEdit, onDelete }: CategoryCardProps) => {
+  const [isDeleting, setIsDeleting] = React.useState(false);
+
+  const handleDelete = async () => {
+    if (isDeleting) return;
+    setIsDeleting(true);
+    try {
+      await onDelete();
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   return (
     <motion.span
       initial={{ x: -20 }}
@@ -25,14 +39,34 @@ const Categorycard = ({ category, onClick }: CategoryCardProps) => {
         <h1>{category.title}</h1>
       </span>
 
-      <Tooltip title="Delete category" placement="top">
-        <span
-          onClick={onClick}
-          className="p-2 rounded-full h-10 w-10 flex justify-center items-center hover:bg-m-gray/10"
-        >
-          <Trash color="red" className="stroke-[1.5px]" />
-        </span>
-      </Tooltip>
+      <span className="flex items-center">
+        <Tooltip title="Edit category" placement="top">
+          <button
+            type="button"
+            aria-label={`Edit ${category.title}`}
+            onClick={onEdit}
+            className="p-2 rounded-full h-10 w-10 flex justify-center items-center hover:bg-m-gray/10"
+          >
+            <IconComponent icon="Pencil" className="h-5 w-5" />
+          </button>
+        </Tooltip>
+        <Tooltip title="Delete category" placement="top">
+          <button
+            type="button"
+            aria-label={`Delete ${category.title}`}
+            onClick={() => void handleDelete()}
+            disabled={isDeleting}
+            aria-busy={isDeleting}
+            className="p-2 rounded-full h-10 w-10 flex justify-center items-center hover:bg-m-gray/10"
+          >
+            {isDeleting ? (
+              <Loader2 className="h-5 w-5 animate-spin" />
+            ) : (
+              <Trash color="red" className="stroke-[1.5px]" />
+            )}
+          </button>
+        </Tooltip>
+      </span>
     </motion.span>
   );
 };

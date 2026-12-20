@@ -4,10 +4,9 @@ import {
   InputLabel,
   Select,
   MenuItem,
-  Alert,
   SelectChangeEvent,
 } from "@mui/material";
-import { Wallet, Plus } from "lucide-react";
+import { Loader2, Wallet, Plus } from "lucide-react";
 
 import { useTransactionsHook } from "../../../../modules/main/hooks/FinancesContext";
 import { NumericFormat } from "react-number-format";
@@ -20,31 +19,35 @@ export default function AddTransactionModal() {
     transactionAmount,
     setTransactionAmount,
     setTransactionName,
+    transactionDesc,
+    setTransactionDesc,
     addTransaction,
     transactionName,
     categories,
     selectedCat,
     setSelectedCat,
+    isExpense,
+    setIsExpense,
   } = useTransactionsHook();
   const { toastError, toastSuccess } = useToastMessage();
 
   const [open, setOpen] = useState(false);
-  const [snackBarMessage, setSnackBarMessage] = useState("");
-  const [snackBarOpen, setSnackBarOpen] = useState(false);
-
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const handleClickOpen = () => setOpen(true);
   const handleClose = () => {
     setOpen(false);
     setTransactionName("");
     setTransactionAmount("");
+    setTransactionDesc("");
     setSelectedCat("");
+    setIsExpense(true);
   };
 
   const handleCatChange = (e: SelectChangeEvent<string>) => {
     setSelectedCat(e.target.value);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!transactionName.trim()) {
@@ -55,15 +58,18 @@ export default function AddTransactionModal() {
       toastError("Add an amount");
       return;
     }
-    if (!selectedCat) {
-      toastError("Please select a category");
-      return;
+    setIsSubmitting(true);
+    try {
+      await addTransaction();
+      toastSuccess("Transaction added successfully 🎉");
+      handleClose();
+    } catch (error) {
+      toastError(
+        error instanceof Error ? error.message : "Unable to add transaction."
+      );
+    } finally {
+      setIsSubmitting(false);
     }
-
-    addTransaction();
-    toastSuccess("Transaction added successfully 🎉");
-
-    handleClose();
   };
 
   return (
@@ -128,9 +134,28 @@ export default function AddTransactionModal() {
                   className="border p-4 rounded-full  focus:outline-none focus:ring-1 focus:ring-m-gray transition-all"
                 />
 
+                <select
+                  value={isExpense ? "expense" : "income"}
+                  onChange={(event) =>
+                    setIsExpense(event.target.value === "expense")
+                  }
+                  className="rounded-full border p-4"
+                >
+                  <option value="expense">Expense</option>
+                  <option value="income">Income</option>
+                </select>
+
+                <textarea
+                  maxLength={2000}
+                  value={transactionDesc}
+                  onChange={(event) => setTransactionDesc(event.target.value)}
+                  placeholder="Description (optional)"
+                  className="min-h-24 rounded-2xl border p-4"
+                />
+
                 <div>
                   <InputLabel id="cat-label" className="mb-2">
-                    Expense made for
+                    Category (optional)
                   </InputLabel>
                   <Select
                     labelId="cat-label"
@@ -142,6 +167,7 @@ export default function AddTransactionModal() {
                       borderRadius: "50px",
                     }}
                   >
+                    <MenuItem value="">Uncategorized</MenuItem>
                     {categories.map((category) => (
                       <MenuItem
                         key={category.id}
@@ -174,9 +200,20 @@ export default function AddTransactionModal() {
                   </button>
                   <button
                     type="submit"
+                    disabled={isSubmitting}
+                    aria-busy={isSubmitting}
                     className="bg-green-700 hover:bg-green-800 text-white p-3 px-8 rounded-3xl transition-colors flex-1"
                   >
-                    Add Expense
+                    <span className="flex items-center justify-center gap-2">
+                      {isSubmitting && (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      )}
+                      {isSubmitting
+                        ? "Saving…"
+                        : isExpense
+                          ? "Add Expense"
+                          : "Add Income"}
+                    </span>
                   </button>
                 </div>
               </form>

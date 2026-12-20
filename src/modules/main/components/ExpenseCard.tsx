@@ -1,14 +1,32 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { NumericFormat } from "react-number-format";
-import { useTransactionsHook } from "../hooks/FinancesContext";
+import { Loader2 } from "lucide-react";
 import IconComponent from "../../../components/Icon";
-import CustomBtn from "../../../Pages/Website/Components/CustomBtn";
+import type { transactionsProps } from "../hooks/FinancesContext";
+import EditTransactionModal from "./EditTransactionModal";
 
-const ExpenseCard = ({ transaction }: any) => {
-  const { deleteExpense } = useTransactionsHook();
+const ExpenseCard = ({
+  transaction,
+  onDelete,
+}: {
+  transaction: transactionsProps;
+  onDelete: () => Promise<void>;
+}) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const handleDelete = async () => {
+    if (isDeleting) return;
+    setIsDeleting(true);
+    try {
+      await onDelete();
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   return (
     <div
@@ -41,8 +59,9 @@ const ExpenseCard = ({ transaction }: any) => {
                 }`}
                 onClick={(event) => {
                   event.stopPropagation();
-                  setIsOpen(true);
+                  setIsEditing(true);
                 }}
+                aria-label="Edit transaction"
               >
                 <IconComponent icon="Pencil" className="h-4 w-4" />
               </button>
@@ -55,10 +74,17 @@ const ExpenseCard = ({ transaction }: any) => {
                 }`}
                 onClick={(event) => {
                   event.stopPropagation();
-                  deleteExpense(transaction.id);
+                  void handleDelete();
                 }}
+                aria-label="Delete transaction"
+                disabled={isDeleting}
+                aria-busy={isDeleting}
               >
-                <IconComponent icon="Trash2" className="h-4 w-4" />
+                {isDeleting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <IconComponent icon="Trash2" className="h-4 w-4" />
+                )}
               </button>
             </div>
 
@@ -97,6 +123,11 @@ const ExpenseCard = ({ transaction }: any) => {
           </motion.div>
         )}
       </AnimatePresence>
+      <EditTransactionModal
+        transaction={transaction}
+        open={isEditing}
+        onClose={() => setIsEditing(false)}
+      />
     </div>
   );
 };

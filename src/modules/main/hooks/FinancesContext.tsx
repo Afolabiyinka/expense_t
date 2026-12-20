@@ -1,24 +1,38 @@
 import React, {
+  useCallback,
   useContext,
   createContext,
-  useState,
   useEffect,
-  Dispatch,
-  SetStateAction,
+  useMemo,
+  useState,
+  type Dispatch,
+  type SetStateAction,
 } from "react";
-
 import * as LucideIcon from "lucide-react";
+import { useUser } from "../../../Pages/App/user/hooks/UserContext";
+import {
+  createCategory as insertCategory,
+  createTransaction as insertTransaction,
+  fetchCategories,
+  fetchTransactions,
+  removeCategory,
+  removeTransaction,
+  updateCategory as saveCategory,
+  updateTransaction as saveTransaction,
+} from "../../../queries/finance";
+
 interface FinanceProviderProps {
   children: React.ReactNode;
 }
 
 export interface transactionsProps {
-  id: number;
+  id: string;
   name: string;
   status: boolean;
-  amount: number | string;
+  amount: number;
   icon?: keyof typeof LucideIcon;
-  category: string | undefined;
+  category: string;
+  categoryId: string | null;
   desc?: string;
 }
 
@@ -31,21 +45,37 @@ export interface categoriesProps {
 type Transactions = transactionsProps[];
 type Categories = categoriesProps[];
 
+function getIcon(name: string | null | undefined) {
+  if (name && name in LucideIcon) {
+    return name as keyof typeof LucideIcon;
+  }
+  return undefined;
+}
+
 interface FinanceContextType {
   transactions: Transactions;
-  setTransactions: Dispatch<SetStateAction<Transactions>>;
   categories: Categories;
-  setCategories: Dispatch<SetStateAction<Categories>>;
   searchQuery: string;
   setSearchQuery: Dispatch<SetStateAction<string>>;
   totalIncome: number;
   totalExpenses: number;
-  addTransaction: () => void;
-  deleteExpense: (transactionId: number) => void;
-  calculateExpenses: () => void;
-  addCategory?: ({ title }: { title: string }) => void;
-  deleteCategory: (categoryId: string) => void;
-  searchTransaction: (searchQuery: string) => void;
+  isLoading: boolean;
+  dataError: string;
+  addTransaction: () => Promise<void>;
+  updateTransaction: (
+    transactionId: string,
+    changes: {
+      name: string;
+      amount: number;
+      categoryId: string | null;
+      isExpense: boolean;
+      description: string;
+    }
+  ) => Promise<void>;
+  deleteExpense: (transactionId: string) => Promise<void>;
+  addCategory: (title: string) => Promise<void>;
+  updateCategory: (categoryId: string, title: string) => Promise<void>;
+  deleteCategory: (categoryId: string) => Promise<void>;
   searchResults: Transactions;
   transactionName: string;
   setTransactionName: Dispatch<SetStateAction<string>>;
@@ -64,147 +94,176 @@ const FinanceContext = createContext<FinanceContextType | null>(null);
 export const useTransactionsHook = () => {
   const context = useContext(FinanceContext);
   if (!context) {
-    throw new Error(
-      "useTransactionsHook must be used within a FinanceProvider"
-    );
+    throw new Error("useTransactionsHook must be used within a FinanceProvider");
   }
   return context;
 };
 
 export const FinanceProvider = ({ children }: FinanceProviderProps) => {
-  const [transactions, setTransactions] = useState<transactionsProps[]>(() => {
-    const storedTransactions = localStorage.getItem("transactions");
-    return storedTransactions ? JSON.parse(storedTransactions) : [];
-  });
-
+  const { session } = useUser();
+  const userId = session?.user.id;
+  const [transactions, setTransactions] = useState<Transactions>([]);
+  const [categories, setCategories] = useState<Categories>([]);
   const [transactionName, setTransactionName] = useState("");
-  const [searchQuery, setSearchQuery] = useState<string>("");
-  const [searchResults, setSearchResults] = useState<transactionsProps[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
   const [transactionAmount, setTransactionAmount] = useState<string>();
-  const [transactionDesc, setTransactionDesc] = useState<string>("");
-  const [isExpense, setIsExpense] = useState<boolean>(true);
-  const [totalIncome, setTotalIncome] = useState<number>(0);
-  const [totalExpenses, setTotalExpenses] = useState<number>(0);
+  const [transactionDesc, setTransactionDesc] = useState("");
+  const [isExpense, setIsExpense] = useState(true);
+  const [selectedCat, setSelectedCat] = useState<string>();
+  const [isLoading, setIsLoading] = useState(true);
+  const [dataError, setDataError] = useState("");
 
-  const [selectedCat, setSelectedCat] = useState<any>();
+  const loadFinance = useCallback(async () => {
+    if (!userId) {
+      setTransactions([]);
+      setCategories([]);
+      setIsLoading(false);
+      return;
+    }
 
-  const defaultCategories: Categories = [
-    { title: "Food & Drinks", icon: "Utensils", id: crypto.randomUUID() },
-    { title: "Study", icon: "GraduationCap", id: crypto.randomUUID() },
-    { title: "Utilities", icon: "SprayCan", id: crypto.randomUUID() },
-    { title: "Groceries", icon: "ShoppingCart", id: crypto.randomUUID() },
-    { title: "Data & Airtime", icon: "Smartphone", id: crypto.randomUUID() },
-    { title: "Bills (Light/Water)", icon: "Wallet", id: crypto.randomUUID() },
-    { title: "Rent", icon: "Home", id: crypto.randomUUID() },
-    { title: "Shopping", icon: "Shirt", id: crypto.randomUUID() },
-    { title: "Healthcare", icon: "HeartPulse", id: crypto.randomUUID() },
-    { title: "Entertainment", icon: "Film", id: crypto.randomUUID() },
-    { title: "Miscellaneous", icon: "MoreHorizontal", id: crypto.randomUUID() },
-  ];
-
-  const [categories, setCategories] = useState<categoriesProps[]>(() => {
-    const storedCategories = localStorage.getItem("categories");
-    return storedCategories
-      ? (JSON.parse(storedCategories) as categoriesProps[])
-      : defaultCategories;
-  });
-
-  // Delete Category
-  function deleteCategory(categoryId: string) {
-    setCategories((prev) => {
-      const updatedCategories = prev.filter(
-        (category) => category.id !== categoryId
+    setIsLoading(true);
+    setDataError("");
+    try {
+      const categoryRows = await fetchCategories(userId);
+      const transactionRows = await fetchTransactions(userId);
+      setCategories(
+        categoryRows.map((category) => ({
+          id: category.id,
+          title: category.name,
+          icon: getIcon(category.icon),
+        }))
       );
-      localStorage.setItem("categories", JSON.stringify(updatedCategories));
-      return updatedCategories;
+      setTransactions(
+        transactionRows.map((transaction) => {
+          const category = categoryRows.find(
+            (item) => item.id === transaction.category_id
+          );
+          return {
+            id: transaction.id,
+            name: transaction.name,
+            amount: Number(transaction.amount),
+            status: transaction.is_expense,
+            category: category?.name ?? "Uncategorized",
+            categoryId: transaction.category_id,
+            icon: getIcon(category?.icon),
+            desc: transaction.description,
+          };
+        })
+      );
+    } catch (error) {
+      setDataError(
+        error instanceof Error ? error.message : "Unable to load your finances."
+      );
+      throw error;
+    } finally {
+      setIsLoading(false);
+    }
+  }, [userId]);
+
+  useEffect(() => {
+    void loadFinance().catch(() => undefined);
+  }, [loadFinance]);
+
+  const addTransaction = async () => {
+    if (!userId) throw new Error("You must be signed in to add a transaction.");
+
+    await insertTransaction({
+      user_id: userId,
+      category_id: selectedCat || null,
+      name: transactionName.trim(),
+      amount: Number(transactionAmount),
+      is_expense: isExpense,
+      description: transactionDesc.trim(),
     });
-  }
-
-  // Add a new transaction
-  function addTransaction() {
-    const categoryObj = categories.find((cat) => cat.id === selectedCat);
-    const newTransaction: transactionsProps = {
-      id: Date.now(),
-      name: transactionName,
-      amount: transactionAmount || "0",
-      desc: transactionDesc,
-      status: isExpense,
-      category: categoryObj?.title,
-      icon: categoryObj?.icon,
-    };
-
-    setTransactions((current) => {
-      const updated = [...current, newTransaction];
-      localStorage.setItem("transactions", JSON.stringify(updated));
-      return updated;
-    });
-
     setTransactionName("");
     setTransactionAmount("");
     setTransactionDesc("");
     setSelectedCat(undefined);
-  }
+    await loadFinance();
+  };
 
-  // ✅ Delete Transaction
-  function deleteExpense(transactionId: number) {
-    setTransactions((prev) => {
-      const updated = prev.filter(
-        (transaction) => transaction.id !== transactionId
-      );
-      localStorage.setItem("transactions", JSON.stringify(updated));
-      return updated;
+  const deleteExpense = async (transactionId: string) => {
+    await removeTransaction(transactionId);
+    await loadFinance();
+  };
+
+  const updateTransaction = async (
+    transactionId: string,
+    changes: {
+      name: string;
+      amount: number;
+      categoryId: string | null;
+      isExpense: boolean;
+      description: string;
+    }
+  ) => {
+    await saveTransaction(transactionId, {
+      name: changes.name.trim(),
+      amount: changes.amount,
+      category_id: changes.categoryId,
+      is_expense: changes.isExpense,
+      description: changes.description.trim(),
     });
-  }
+    await loadFinance();
+  };
 
-  // ✅ Calculate total income and expenses
-  function calculateExpenses() {
-    let income = 0;
-    let expenses = 0;
+  const addCategory = async (title: string) => {
+    if (!userId) throw new Error("You must be signed in to add a category.");
+    await insertCategory({ user_id: userId, name: title.trim(), icon: "Tag" });
+    await loadFinance();
+  };
 
-    transactions.forEach((transaction) => {
-      const amount = Number(transaction.amount);
-      if (transaction.status === true) {
-        expenses += amount;
-      } else {
-        income += amount;
-      }
-    });
+  const updateCategory = async (categoryId: string, title: string) => {
+    await saveCategory(categoryId, { name: title.trim() });
+    await loadFinance();
+  };
 
-    setTotalIncome(income);
-    setTotalExpenses(expenses);
-  }
+  const deleteCategory = async (categoryId: string) => {
+    await removeCategory(categoryId);
+    await loadFinance();
+  };
 
-  useEffect(() => {
-    calculateExpenses();
-  }, [transactions]);
-
-  // ✅ Search
-  function searchTransaction(searchQuery: string) {
-    const results = transactions.filter((transaction) =>
-      transaction.name.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-    setSearchResults(results);
-  }
-
-  useEffect(() => {
-    searchTransaction(searchQuery);
-  }, [searchQuery, transactions]);
+  const totalIncome = useMemo(
+    () =>
+      transactions.reduce(
+        (total, transaction) =>
+          total + (transaction.status ? 0 : transaction.amount),
+        0
+      ),
+    [transactions]
+  );
+  const totalExpenses = useMemo(
+    () =>
+      transactions.reduce(
+        (total, transaction) =>
+          total + (transaction.status ? transaction.amount : 0),
+        0
+      ),
+    [transactions]
+  );
+  const searchResults = useMemo(
+    () =>
+      transactions.filter((transaction) =>
+        transaction.name.toLowerCase().includes(searchQuery.toLowerCase())
+      ),
+    [searchQuery, transactions]
+  );
 
   const value: FinanceContextType = {
     transactions,
-    setTransactions,
     categories,
-    setCategories,
     searchQuery,
     setSearchQuery,
     totalIncome,
     totalExpenses,
+    isLoading,
+    dataError,
     addTransaction,
+    updateTransaction,
     deleteExpense,
-    calculateExpenses,
-    // addCategory,
+    addCategory,
+    updateCategory,
     deleteCategory,
-    searchTransaction,
     searchResults,
     transactionName,
     setTransactionName,

@@ -12,6 +12,7 @@ interface ButtonProps {
   type?: "submit" | "reset" | "button";
   onClick?: MouseEventHandler<HTMLButtonElement>;
   disabled?: boolean;
+  loading?: boolean;
   variant?: "destructive" | "solid" | "outline";
 }
 
@@ -22,6 +23,7 @@ const CustomBtn = ({
   linkpath,
   type,
   disabled,
+  loading = false,
   onClick,
   variant = "solid",
 }: ButtonProps) => {
@@ -38,7 +40,12 @@ group/button inline-flex shrink-0 items-center justify-center rounded-4xl gap-3 
 
   const content = (
     <>
-      {startIcon && <IconComponent icon={startIcon} />}
+      {(startIcon || loading) && (
+        <IconComponent
+          icon={loading ? "Loader2" : startIcon}
+          className={loading ? "animate-spin" : undefined}
+        />
+      )}
       {text && <span className="">{text}</span>}
       {endIcon && <IconComponent icon={endIcon} />}
     </>
@@ -47,7 +54,8 @@ group/button inline-flex shrink-0 items-center justify-center rounded-4xl gap-3 
   const button = (
     <motion.button
       type={type}
-      disabled={disabled}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       onClick={onClick}
       whileHover={{ scale: 1.01 }}
       whileTap={{ scale: 0.98 }}

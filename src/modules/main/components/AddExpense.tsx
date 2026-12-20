@@ -12,15 +12,20 @@ const AddExpense = () => {
     transactionAmount,
     setTransactionAmount,
     setTransactionName,
+    transactionDesc,
+    setTransactionDesc,
     addTransaction,
     transactionName,
     categories,
     selectedCat,
     setSelectedCat,
+    isExpense,
+    setIsExpense,
   } = useTransactionsHook();
   const { toastError, toastSuccess } = useToastMessage();
 
   const [open, setOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleClickOpen = () => setOpen(true);
 
@@ -28,14 +33,16 @@ const AddExpense = () => {
     setOpen(false);
     setTransactionName("");
     setTransactionAmount("");
+    setTransactionDesc("");
     setSelectedCat("");
+    setIsExpense(true);
   };
 
   const handleCatChange = (e: SelectChangeEvent<string>) => {
     setSelectedCat(e.target.value);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!transactionName.trim()) {
@@ -46,15 +53,18 @@ const AddExpense = () => {
       toastError("Add an amount");
       return;
     }
-    if (!selectedCat) {
-      toastError("Please select a category");
-      return;
+    setIsSubmitting(true);
+    try {
+      await addTransaction();
+      toastSuccess("Transaction added successfully 🎉");
+      handleClose();
+    } catch (error) {
+      toastError(
+        error instanceof Error ? error.message : "Unable to add transaction."
+      );
+    } finally {
+      setIsSubmitting(false);
     }
-
-    addTransaction();
-    toastSuccess("Transaction added successfully 🎉");
-
-    handleClose();
   };
 
   return (
@@ -76,7 +86,7 @@ const AddExpense = () => {
           >
             <form onSubmit={handleSubmit} className="flex flex-col gap-4 p-6">
               <span className="text-lg font-medium text-left text-foreground">
-                Add a new expense
+                Add a new transaction
               </span>
 
               <CustomInput
@@ -98,22 +108,42 @@ const AddExpense = () => {
                 className="border border-border  p-3.5 rounded-full text-sm focus:outline-none focus:ring-1 focus:ring-ring transition-all"
               />
 
+              <select
+                value={isExpense ? "expense" : "income"}
+                onChange={(event) =>
+                  setIsExpense(event.target.value === "expense")
+                }
+                className="rounded-full border border-border p-3.5 text-sm"
+              >
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+              </select>
+
+              <textarea
+                maxLength={2000}
+                value={transactionDesc}
+                onChange={(event) => setTransactionDesc(event.target.value)}
+                placeholder="Description (optional)"
+                className="min-h-24 rounded-2xl border border-border p-3.5 text-sm"
+              />
+
               <div className="flex flex-col justify-start text-left">
                 <label
                   htmlFor="cat-select"
                   className="text-sm ml-3 mb-2 text-muted-foreground"
                 >
-                  What type of expense
+                  Category (optional)
                 </label>
                 <Select
                   id="cat-select"
-                  value={selectedCat}
+                  value={selectedCat ?? ""}
                   onChange={handleCatChange}
                   fullWidth
                   sx={{
                     borderRadius: "50px",
                   }}
                 >
+                  <MenuItem value="">Uncategorized</MenuItem>
                   {categories.map((category) => (
                     <MenuItem key={category.id} value={category.id}>
                       <div className="flex gap-2 items-center">
@@ -138,7 +168,18 @@ const AddExpense = () => {
                   startIcon="X"
                 />
 
-                <CustomBtn text="Add Expense" type="submit" />
+                <CustomBtn
+                  text={
+                    isSubmitting
+                      ? "Saving…"
+                      : isExpense
+                        ? "Add expense"
+                        : "Add income"
+                  }
+                  type="submit"
+                  disabled={isSubmitting}
+                  loading={isSubmitting}
+                />
               </div>
             </form>
           </div>

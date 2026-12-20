@@ -4,10 +4,12 @@ import AddExpense from "../../../../modules/main/components/AddExpense";
 import ExpenseCard from "../../../../modules/main/components/ExpenseCard";
 import { useTransactionsHook } from "../../../../modules/main/hooks/FinancesContext";
 import { motion } from "framer-motion";
+import useToastMessage from "../../../../libs/useToastMsg";
 
 const AllExpense = () => {
-  const { transactions, searchQuery, setSearchQuery, searchResults } =
+  const { transactions, searchQuery, setSearchQuery, searchResults, deleteExpense } =
     useTransactionsHook();
+  const { toastError } = useToastMessage();
 
   // Decide whether to show search results or all transactions
   const displayList =
@@ -35,7 +37,21 @@ const AllExpense = () => {
             <div className="flex flex-col gap-3 w-full">
               {displayList.length > 0 ? (
                 displayList.map((transaction) => (
-                  <ExpenseCard transaction={transaction} key={transaction.id} />
+                  <ExpenseCard
+                    transaction={transaction}
+                    key={transaction.id}
+                    onDelete={async () => {
+                      try {
+                        await deleteExpense(transaction.id);
+                      } catch (error) {
+                        toastError(
+                          error instanceof Error
+                            ? error.message
+                            : "Unable to delete transaction."
+                        );
+                      }
+                    }}
+                  />
                 ))
               ) : (
                 <p className="text-center text-gray-500 italic">

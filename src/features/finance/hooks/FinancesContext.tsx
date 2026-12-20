@@ -243,13 +243,20 @@ export const FinanceProvider = ({ children }: FinanceProviderProps) => {
       ),
     [transactions]
   );
-  const searchResults = useMemo(
-    () =>
-      transactions.filter((transaction) =>
-        transaction.name.toLowerCase().includes(searchQuery.toLowerCase())
-      ),
-    [searchQuery, transactions]
-  );
+  const searchResults = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return transactions;
+
+    return transactions.filter((transaction) =>
+      [
+        transaction.name,
+        transaction.category,
+        transaction.desc ?? "",
+        String(transaction.amount),
+        transaction.amount.toLocaleString(),
+      ].some((value) => value.toLowerCase().includes(query))
+    );
+  }, [searchQuery, transactions]);
 
   const value: FinanceContextType = {
     transactions,

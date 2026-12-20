@@ -1,19 +1,21 @@
-import { motion } from "framer-motion";
 import * as LucideIcon from "lucide-react";
 import type { MouseEventHandler } from "react";
-import { Link } from "react-router-dom";
+import { Link, type To } from "react-router-dom";
 import IconComponent from "../../../components/Icon";
+import { Button } from "@/components/ui/button";
 
 interface ButtonProps {
   text?: string;
   startIcon?: keyof typeof LucideIcon;
   endIcon?: keyof typeof LucideIcon;
-  linkpath?: any;
+  linkpath?: To;
   type?: "submit" | "reset" | "button";
   onClick?: MouseEventHandler<HTMLButtonElement>;
   disabled?: boolean;
   loading?: boolean;
   variant?: "destructive" | "solid" | "outline";
+  ariaExpanded?: boolean;
+  ariaControls?: string;
 }
 
 const CustomBtn = ({
@@ -21,23 +23,14 @@ const CustomBtn = ({
   startIcon,
   endIcon,
   linkpath,
-  type,
-  disabled,
+  type = "button",
+  disabled = false,
   loading = false,
   onClick,
   variant = "solid",
+  ariaExpanded,
+  ariaControls,
 }: ButtonProps) => {
-  const baseClasses = `
-group/button inline-flex shrink-0 items-center justify-center rounded-4xl gap-3 bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 p-3 px-10
-  `;
-
-  const variantClasses =
-    variant === "solid"
-      ? "bg-primary text-background"
-      : variant === "outline"
-        ? "border  text-muted-foreground bg-transparent hover:bg-primary/5"
-        : "text-white bg-destructive";
-
   const content = (
     <>
       {(startIcon || loading) && (
@@ -46,31 +39,49 @@ group/button inline-flex shrink-0 items-center justify-center rounded-4xl gap-3 
           className={loading ? "animate-spin" : undefined}
         />
       )}
-      {text && <span className="">{text}</span>}
+      {text && <span>{text}</span>}
       {endIcon && <IconComponent icon={endIcon} />}
     </>
   );
+  const buttonVariant =
+    variant === "solid" ? "default" : variant;
+  const className = "h-auto rounded-full px-8 py-3";
 
-  const button = (
-    <motion.button
+  if (linkpath) {
+    return (
+      <Button
+        asChild
+        variant={buttonVariant}
+        className={className}
+        aria-busy={loading || undefined}
+      >
+        <Link
+          to={linkpath}
+          aria-disabled={disabled || loading || undefined}
+          tabIndex={disabled || loading ? -1 : undefined}
+          onClick={(event) => {
+            if (disabled || loading) event.preventDefault();
+          }}
+        >
+          {content}
+        </Link>
+      </Button>
+    );
+  }
+
+  return (
+    <Button
       type={type}
+      variant={buttonVariant}
+      className={className}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
+      aria-expanded={ariaExpanded}
+      aria-controls={ariaControls}
       onClick={onClick}
-      whileHover={{ scale: 1.01 }}
-      whileTap={{ scale: 0.98 }}
-      className={`group ${baseClasses} ${variantClasses}`}
     >
       {content}
-    </motion.button>
-  );
-
-  return linkpath ? (
-    <Link to={linkpath} className="block w-full">
-      {button}
-    </Link>
-  ) : (
-    button
+    </Button>
   );
 };
 

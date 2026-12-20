@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import eTLogo from "../../assets/Icons and Logos/Gemini_Generated_Image_iojhbviojhbviojh.png";
+import { Button } from "@/components/ui/button";
 
 interface NavItemsProps {
   onClick: () => void;
@@ -69,17 +70,21 @@ const NavBar = () => {
         </div>
 
         {/* Mobile toggle */}
-        <button
-          className="lg:hidden p-2 rounded-full hover:bg-muted transition-colors"
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="rounded-full lg:hidden"
           onClick={() => setOpenNav(!openNav)}
           aria-label="Toggle menu"
+          aria-expanded={openNav}
         >
           {openNav ? (
             <X size={22} className="stroke-[1.5px] text-foreground" />
           ) : (
             <Menu size={22} className="stroke-[1.5px] text-foreground" />
           )}
-        </button>
+        </Button>
       </motion.div>
 
       {/* Mobile nav dropdown */}

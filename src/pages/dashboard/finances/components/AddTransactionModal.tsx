@@ -1,18 +1,21 @@
-import React, { useState } from "react";
-import {
-  InputLabel,
-  Select,
-  MenuItem,
-  SelectChangeEvent,
-} from "@mui/material";
+import { useState, type FormEvent } from "react";
 import { Loader2, Plus } from "lucide-react";
-
 import { useTransactionsHook } from "../../../../features/finance/hooks/FinancesContext";
 import { NumericFormat } from "react-number-format";
-import { motion } from "framer-motion";
 import IconComponent from "../../../../components/Icon";
 import useToastMessage from "../../../../lib/useToastMsg";
 import Modal from "../../../../components/Modal";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 
 export default function AddTransactionModal() {
   const {
@@ -33,31 +36,28 @@ export default function AddTransactionModal() {
 
   const [open, setOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const handleClickOpen = () => setOpen(true);
+
   const handleClose = () => {
     setOpen(false);
     setTransactionName("");
     setTransactionAmount("");
     setTransactionDesc("");
-    setSelectedCat("");
+    setSelectedCat(undefined);
     setIsExpense(true);
   };
 
-  const handleCatChange = (e: SelectChangeEvent<string>) => {
-    setSelectedCat(e.target.value);
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
 
     if (!transactionName.trim()) {
-      toastError("Pls Add a title");
+      toastError("Please add a title.");
       return;
     }
     if (!transactionAmount || transactionAmount === "0") {
-      toastError("Add an amount");
+      toastError("Add an amount.");
       return;
     }
+
     setIsSubmitting(true);
     try {
       await addTransaction();
@@ -71,15 +71,16 @@ export default function AddTransactionModal() {
   };
 
   return (
-    <div>
-      <motion.button
-        onClick={handleClickOpen}
-        className="fixed bottom-8 right-6 md:right-10 z-50 bg-m-accent hover:bg-m-accent/90 text-white rounded-full h-14 w-14 md:h-16 md:w-16 flex justify-center items-center cursor-pointer shadow-lg transition-colors"
-        whileHover={{ y: -10 }}
-        whileTap={{ scale: 0.95 }}
+    <>
+      <Button
+        type="button"
+        size="icon-lg"
+        className="fixed right-6 bottom-8 z-50 h-14 w-14 rounded-full shadow-lg md:right-10 md:h-16 md:w-16"
+        aria-label="Add transaction"
+        onClick={() => setOpen(true)}
       >
         <Plus size={28} />
-      </motion.button>
+      </Button>
 
       <Modal
         open={open}
@@ -89,11 +90,13 @@ export default function AddTransactionModal() {
         maxWidth="lg"
       >
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <input
-            className="border p-4 rounded-ful  focus:outline-none focus:ring-1 focus:ring-m-gray transition-all"
+          <Input
+            required
+            maxLength={120}
             placeholder="Title"
             value={transactionName}
-            onChange={(e) => setTransactionName(e.target.value)}
+            onChange={(event) => setTransactionName(event.target.value)}
+            className="h-12 rounded-full px-4"
           />
 
           <NumericFormat
@@ -105,92 +108,88 @@ export default function AddTransactionModal() {
               setTransactionAmount(values.floatValue?.toString() || "")
             }
             placeholder="Amount"
-            className="border p-4 rounded-full  focus:outline-none focus:ring-1 focus:ring-m-gray transition-all"
+            className="h-12 w-full rounded-full border border-input bg-transparent px-4 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           />
 
-          <select
+          <Select
             value={isExpense ? "expense" : "income"}
-            onChange={(event) =>
-              setIsExpense(event.target.value === "expense")
-            }
-            className="rounded-full border p-4"
+            onValueChange={(value) => setIsExpense(value === "expense")}
           >
-            <option value="expense">Expense</option>
-            <option value="income">Income</option>
-          </select>
+            <SelectTrigger className="h-12 w-full rounded-full px-4">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="expense">Expense</SelectItem>
+              <SelectItem value="income">Income</SelectItem>
+            </SelectContent>
+          </Select>
 
-          <textarea
+          <Textarea
             maxLength={2000}
             value={transactionDesc}
             onChange={(event) => setTransactionDesc(event.target.value)}
             placeholder="Description (optional)"
-            className="min-h-24 rounded-2xl border p-4"
+            className="min-h-24 rounded-2xl"
           />
 
-          <div>
-            <InputLabel id="cat-label" className="mb-2">
-              Category (optional)
-            </InputLabel>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="transaction-category">Category (optional)</Label>
             <Select
-              labelId="cat-label"
-              id="cat-select"
-              value={selectedCat || ""}
-              onChange={handleCatChange}
-              fullWidth
-              sx={{
-                borderRadius: "50px",
-              }}
+              value={selectedCat || "uncategorized"}
+              onValueChange={(value) =>
+                setSelectedCat(value === "uncategorized" ? undefined : value)
+              }
             >
-              <MenuItem value="">Uncategorized</MenuItem>
-              {categories.map((category) => (
-                <MenuItem
-                  key={category.id}
-                  value={category.id}
-                  className="p-2"
-                  sx={{
-                    display: "flex",
-                  }}
-                >
-                  <div className="flex gap-2">
-                    {category.icon && (
-                      <span className="w-6 h-6">
-                        <IconComponent icon={category.icon} />
-                      </span>
-                    )}
-                    <span>{category.title}</span>
-                  </div>
-                </MenuItem>
-              ))}
+              <SelectTrigger
+                id="transaction-category"
+                className="h-12 w-full rounded-full px-4"
+              >
+                <SelectValue placeholder="Select a category" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="uncategorized">Uncategorized</SelectItem>
+                {categories.map((category) => (
+                  <SelectItem key={category.id} value={category.id}>
+                    <span className="flex items-center gap-2">
+                      {category.icon && (
+                        <IconComponent icon={category.icon} className="size-5" />
+                      )}
+                      {category.title}
+                    </span>
+                  </SelectItem>
+                ))}
+              </SelectContent>
             </Select>
           </div>
 
           <div className="flex gap-3">
-            <button
+            <Button
               type="button"
-              className="flex-1 rounded-full bg-muted p-3 disabled:opacity-50"
+              variant="outline"
+              className="h-auto flex-1 rounded-full py-3"
               onClick={handleClose}
               disabled={isSubmitting}
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
+              className="h-auto flex-1 rounded-full py-3"
               disabled={isSubmitting}
               aria-busy={isSubmitting}
-              className="flex-1 rounded-full bg-primary p-3 text-background disabled:opacity-50"
             >
               <span className="flex items-center justify-center gap-2">
                 {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                 {isSubmitting
                   ? "Saving…"
                   : isExpense
-                    ? "Add Expense"
-                    : "Add Income"}
+                    ? "Add expense"
+                    : "Add income"}
               </span>
-            </button>
+            </Button>
           </div>
         </form>
       </Modal>
-    </div>
+    </>
   );
 }

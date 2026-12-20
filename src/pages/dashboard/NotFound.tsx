@@ -1,16 +1,8 @@
-import React from "react";
-import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Flag } from "lucide-react";
 import CustomBtn from "../marketing/components/CustomBtn";
 
-interface NotFoundProps {
-  path: string;
-  // NotFound: React.FC;
-}
 function NotFound() {
-  const navigate = useNavigate();
-
   return (
     <div className="h-screen  w-full flex flex-col items-center justify-center px-6 text-center">
       <motion.div
@@ -26,9 +18,7 @@ function NotFound() {
         <h1 className="mt-4 mb-8 text-gray-600">
           Looks like you hit a broken route. Let’s get you back on track.
         </h1>
-        <button>
-          <CustomBtn linkpath="" text={`Go Home`} endIcon="ArrowRight" />
-        </button>
+        <CustomBtn linkpath="/" text="Go Home" endIcon="ArrowRight" />
       </motion.div>
     </div>
   );

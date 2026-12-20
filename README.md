@@ -1,5 +1,13 @@
 # Expense Tracker
 
+## Source structure
+
+- `src/app/` contains the application entry component, router, and top-level layouts.
+- `src/pages/` contains route-level marketing and dashboard screens.
+- `src/features/` groups domain-specific components and hooks for finance, categories, and users.
+- `src/components/` and `src/hooks/` contain reusable UI and application-wide hooks.
+- `src/lib/` contains shared integrations and utilities; `src/queries/`, `src/store/`, and `src/types/` hold data access, state, and type definitions.
+
 ## Supabase setup
 
 1. Create a Supabase project and enable Email authentication under **Authentication → Providers**.

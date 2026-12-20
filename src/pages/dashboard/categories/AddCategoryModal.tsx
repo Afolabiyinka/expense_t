@@ -6,6 +6,8 @@ import {
 } from "../../../features/finance/hooks/FinancesContext";
 import useToastMessage from "../../../lib/useToastMsg";
 import Modal from "../../../components/Modal";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 interface AddCategoryModalProps {
   open: boolean;
@@ -69,29 +71,30 @@ export default function AddCategoryModal({
         onSubmit={handleSubmit}
         className="flex flex-col gap-4"
       >
-        <input
+        <Input
           autoFocus
           required
           maxLength={80}
           value={title}
           onChange={(event) => setTitle(event.target.value)}
           placeholder="Category name"
-          className="rounded-full border p-4 focus:outline-none focus:ring-1 focus:ring-m-gray"
+          className="h-12 rounded-full px-4"
         />
         <div className="flex gap-3">
-          <button
+          <Button
             type="button"
-            className="flex-1 rounded-full bg-muted p-3"
+            variant="outline"
+            className="h-auto flex-1 rounded-full py-3"
             onClick={onClose}
             disabled={isSaving}
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             type="submit"
             disabled={isSaving}
             aria-busy={isSaving}
-            className="flex-1 rounded-full bg-primary p-3 text-background disabled:opacity-50"
+            className="h-auto flex-1 rounded-full py-3"
           >
             <span className="flex items-center justify-center gap-2">
               {isSaving && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -101,7 +104,7 @@ export default function AddCategoryModal({
                   ? "Save changes"
                   : "Add category"}
             </span>
-          </button>
+          </Button>
         </div>
       </form>
     </Modal>

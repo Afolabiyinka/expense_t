@@ -8,6 +8,10 @@
 - `src/components/` and `src/hooks/` contain reusable UI and application-wide hooks.
 - `src/lib/` contains shared integrations and utilities; `src/queries/`, `src/store/`, and `src/types/` hold data access, state, and type definitions.
 
+## UI components
+
+The UI uses shadcn/ui with Radix primitives and Tailwind CSS. Generated primitives live in `src/components/ui/`; app-specific controls build on those primitives. Add new components with `npx shadcn@latest add <component>`.
+
 ## Supabase setup
 
 1. Create a Supabase project and enable Email authentication under **Authentication → Providers**.

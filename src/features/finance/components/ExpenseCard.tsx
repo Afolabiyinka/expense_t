@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 import IconComponent from "../../../components/Icon";
 import type { transactionsProps } from "../hooks/FinancesContext";
 import EditTransactionModal from "./EditTransactionModal";
+import { Button } from "@/components/ui/button";
 
 const ExpenseCard = ({
   transaction,
@@ -50,9 +51,11 @@ const ExpenseCard = ({
 
           <div className="flex items-center justify-between gap-2 sm:justify-end sm:gap-3">
             <div className="flex items-center gap-2 min-h-8">
-              <button
+              <Button
                 type="button"
-                className={`rounded-full p-2 bg-muted/80 text-foreground/80 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary/10 hover:text-primary ${
+                variant="ghost"
+                size="icon"
+                className={`size-9 rounded-full bg-muted/80 p-2 text-foreground/80 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary/10 hover:text-primary ${
                   isHovered
                     ? "translate-x-0 opacity-100"
                     : "translate-x-0 opacity-100 sm:translate-x-3 sm:opacity-0"
@@ -64,10 +67,12 @@ const ExpenseCard = ({
                 aria-label="Edit transaction"
               >
                 <IconComponent icon="Pencil" className="h-4 w-4" />
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
-                className={`rounded-full p-2 bg-muted/80 text-foreground/80 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-destructive/10 hover:text-destructive ${
+                variant="ghost"
+                size="icon"
+                className={`size-9 rounded-full bg-muted/80 p-2 text-foreground/80 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-destructive/10 hover:text-destructive ${
                   isHovered
                     ? "translate-x-0 opacity-100"
                     : "translate-x-0 opacity-100 sm:translate-x-3 sm:opacity-0"
@@ -85,7 +90,7 @@ const ExpenseCard = ({
                 ) : (
                   <IconComponent icon="Trash2" className="h-4 w-4" />
                 )}
-              </button>
+              </Button>
             </div>
 
             <NumericFormat

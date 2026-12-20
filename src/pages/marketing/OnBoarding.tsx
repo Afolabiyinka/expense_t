@@ -7,6 +7,7 @@ import { useUser } from "../../features/user/hooks/UserContext";
 import ProfilePicUpload from "../../features/user/components/ProfilePic";
 import CustomInput from "../../components/CustomInput";
 import CustomBtn from "./components/CustomBtn";
+import { Button } from "@/components/ui/button";
 
 const OnBoarding: React.FC = () => {
   const {
@@ -108,15 +109,16 @@ const OnBoarding: React.FC = () => {
             disabled={!isConfigured || isSubmitting}
             loading={isSubmitting}
           />
-          <button
+          <Button
             type="button"
-            className="text-sm underline"
+            variant="link"
+            className="h-auto p-0 text-sm"
             onClick={() => setMode(mode === "sign-up" ? "sign-in" : "sign-up")}
           >
             {mode === "sign-up"
               ? "Already have an account? Sign in"
               : "New here? Create an account"}
-          </button>
+          </Button>
         </form>
       </motion.div>
       <motion.div

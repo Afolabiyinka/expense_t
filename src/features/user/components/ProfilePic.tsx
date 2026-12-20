@@ -1,7 +1,17 @@
 import { useState, useEffect, useId, type ChangeEvent } from "react";
-import { Tooltip } from "@mui/material";
 import { Plus } from "lucide-react";
 import useToastMessage from "../../../lib/useToastMsg";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@/components/ui/avatar";
+import { Input } from "@/components/ui/input";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 function ProfilePicUpload({ id }: { id?: string }) {
   const generatedId = useId();
@@ -47,39 +57,44 @@ function ProfilePicUpload({ id }: { id?: string }) {
   };
 
   return (
-    <Tooltip
-      title={`${profilePic ? "Change Pic" : "Upload Pic"}`}
-      placement="top"
-      arrow
-    >
-      <div
-        className="flex flex-col items-center gap-3"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <label htmlFor={inputId} className="cursor-pointer">
-          {profilePic ? (
-            <img
-              src={profilePic}
-              alt="Profile"
-              className="w-10 h-10 rounded-full object-cover hover:opacity-60"
-            />
-          ) : (
-            <span
-              className="w-10 h-10 rounded-full  flex items-center justify-center border border-custom-border  cursor-pointer font-bold"
-            >
-              <Plus />
-            </span>
-          )}
-        </label>
-        <input
-          id={inputId}
-          type="file"
-          accept="image/*"
-          onChange={handleChange}
-          className="hidden"
-        />
-      </div>
-    </Tooltip>
+    <>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <label
+            htmlFor={inputId}
+            tabIndex={0}
+            role="button"
+            aria-label={profilePic ? "Change profile picture" : "Upload profile picture"}
+            className="cursor-pointer"
+            onClick={(event) => event.stopPropagation()}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                event.stopPropagation();
+                document.getElementById(inputId)?.click();
+              }
+            }}
+          >
+            <Avatar size="lg">
+              <AvatarImage src={profilePic ?? undefined} alt="Profile" />
+              <AvatarFallback>
+                <Plus />
+              </AvatarFallback>
+            </Avatar>
+          </label>
+        </TooltipTrigger>
+        <TooltipContent>
+          {profilePic ? "Change picture" : "Upload picture"}
+        </TooltipContent>
+      </Tooltip>
+      <Input
+        id={inputId}
+        type="file"
+        accept="image/*"
+        onChange={handleChange}
+        className="hidden"
+      />
+    </>
   );
 }
 

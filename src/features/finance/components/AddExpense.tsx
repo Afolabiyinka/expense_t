@@ -1,4 +1,3 @@
-import { MenuItem, Select, SelectChangeEvent } from "@mui/material";
 import { useTransactionsHook } from "../hooks/FinancesContext";
 import useToastMessage from "../../../lib/useToastMsg";
 import { useState } from "react";
@@ -8,6 +7,15 @@ import IconComponent from "../../../components/Icon";
 import CustomInput from "../../../components/CustomInput";
 import CustomBtn from "../../../pages/marketing/components/CustomBtn";
 import Modal from "../../../components/Modal";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 
 const AddExpense = () => {
   const {
@@ -36,12 +44,12 @@ const AddExpense = () => {
     setTransactionName("");
     setTransactionAmount("");
     setTransactionDesc("");
-    setSelectedCat("");
+    setSelectedCat(undefined);
     setIsExpense(true);
   };
 
-  const handleCatChange = (e: SelectChangeEvent<string>) => {
-    setSelectedCat(e.target.value);
+  const handleCatChange = (value: string) => {
+    setSelectedCat(value === "uncategorized" ? undefined : value);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -102,23 +110,25 @@ const AddExpense = () => {
             className="border border-border  p-3.5 rounded-full text-sm focus:outline-none focus:ring-1 focus:ring-ring transition-all"
           />
 
-          <select
+          <Select
             value={isExpense ? "expense" : "income"}
-            onChange={(event) =>
-              setIsExpense(event.target.value === "expense")
-            }
-            className="rounded-full border border-border p-3.5 text-sm"
+            onValueChange={(value) => setIsExpense(value === "expense")}
           >
-            <option value="expense">Expense</option>
-            <option value="income">Income</option>
-          </select>
+            <SelectTrigger className="h-12 w-full rounded-full px-4">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="expense">Expense</SelectItem>
+              <SelectItem value="income">Income</SelectItem>
+            </SelectContent>
+          </Select>
 
-          <textarea
+          <Textarea
             maxLength={2000}
             value={transactionDesc}
             onChange={(event) => setTransactionDesc(event.target.value)}
             placeholder="Description (optional)"
-            className="min-h-24 rounded-2xl border border-border p-3.5 text-sm"
+            className="min-h-24 rounded-2xl"
           />
 
           <div className="flex flex-col justify-start text-left">
@@ -129,44 +139,43 @@ const AddExpense = () => {
               Category (optional)
             </label>
             <Select
-              id="cat-select"
-              value={selectedCat ?? ""}
-              onChange={handleCatChange}
-              fullWidth
-              sx={{
-                borderRadius: "50px",
-              }}
+              value={selectedCat || "uncategorized"}
+              onValueChange={handleCatChange}
             >
-              <MenuItem value="">Uncategorized</MenuItem>
-              {categories.map((category) => (
-                <MenuItem key={category.id} value={category.id}>
-                  <div className="flex gap-2 items-center">
-                    {category.icon && (
-                      <span className="w-5 h-5">
-                        <IconComponent icon={category.icon} />
-                      </span>
-                    )}
-                    <span>{category.title}</span>
-                  </div>
-                </MenuItem>
-              ))}
+              <SelectTrigger id="cat-select" className="h-12 w-full rounded-full px-4">
+                <SelectValue placeholder="Select a category" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="uncategorized">Uncategorized</SelectItem>
+                {categories.map((category) => (
+                  <SelectItem key={category.id} value={category.id}>
+                    <span className="flex items-center gap-2">
+                      {category.icon && (
+                        <IconComponent icon={category.icon} className="size-5" />
+                      )}
+                      {category.title}
+                    </span>
+                  </SelectItem>
+                ))}
+              </SelectContent>
             </Select>
           </div>
 
           <div className="flex gap-3">
-            <button
+            <Button
               type="button"
-              className="flex-1 rounded-full bg-muted p-3 disabled:opacity-50"
+              variant="outline"
+              className="h-auto flex-1 rounded-full py-3"
               onClick={handleClose}
               disabled={isSubmitting}
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
+              className="h-auto flex-1 rounded-full py-3"
               disabled={isSubmitting}
               aria-busy={isSubmitting}
-              className="flex-1 rounded-full bg-primary p-3 text-background disabled:opacity-50"
             >
               <span className="flex items-center justify-center gap-2">
                 {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -176,7 +185,7 @@ const AddExpense = () => {
                     ? "Add expense"
                     : "Add income"}
               </span>
-            </button>
+            </Button>
           </div>
         </form>
       </Modal>

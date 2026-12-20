@@ -1,5 +1,4 @@
 import CountUp from "react-countup";
-import { IconButton } from "@mui/material";
 
 interface MoneyCardProps {
   amount: number;
@@ -15,7 +14,12 @@ const MoneyCard = ({ amount, income }: MoneyCardProps) => {
       <div
         className={`border rounded-full min-w-[12rem] p-1 flex ${income ? "bg-green-900/90 text-white" : "bg-destructive/80 text-white"}`}
       >
-        <IconButton size="medium">{income ? <p>+</p> : <p>-</p>}</IconButton>
+        <span
+          aria-hidden="true"
+          className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-xl"
+        >
+          {income ? "+" : "−"}
+        </span>
         <span className="flex items-center justify-center gap-1 text-lg">
           <span className="">₦</span>
           <CountUp

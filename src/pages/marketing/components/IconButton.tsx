@@ -1,19 +1,17 @@
-import React from "react";
-import IconComponent from "../../../components/Icon";
+import type { ComponentProps } from "react";
 import * as LucideIcons from "lucide-react";
+import IconComponent from "../../../components/Icon";
+import { Button } from "@/components/ui/button";
 
-const IconButton = ({
-  icon,
-  onClick,
-}: {
+interface IconButtonProps
+  extends Omit<ComponentProps<typeof Button>, "children" | "size" | "variant"> {
   icon: keyof typeof LucideIcons;
-  onClick?: () => void;
-}) => {
-  return (
-    <button className="p-2" onClick={onClick}>
-      <IconComponent icon={icon} className="size-7" />
-    </button>
-  );
-};
+}
+
+const IconButton = ({ icon, ...buttonProps }: IconButtonProps) => (
+  <Button variant="ghost" size="icon" type="button" {...buttonProps}>
+    <IconComponent icon={icon} className="size-5" />
+  </Button>
+);
 
 export default IconButton;

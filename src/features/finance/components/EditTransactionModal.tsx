@@ -7,6 +7,16 @@ import {
 } from "../hooks/FinancesContext";
 import useToastMessage from "../../../lib/useToastMsg";
 import Modal from "../../../components/Modal";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 
 interface EditTransactionModalProps {
   transaction: transactionsProps;
@@ -78,13 +88,13 @@ export default function EditTransactionModal({
         onSubmit={handleSubmit}
         className="flex flex-col gap-4"
       >
-        <input
+        <Input
           required
           maxLength={120}
           value={name}
           onChange={(event) => setName(event.target.value)}
           placeholder="Title"
-          className="rounded-full border p-4 focus:outline-none focus:ring-1 focus:ring-m-gray"
+          className="h-12 rounded-full px-4"
         />
         <NumericFormat
           prefix="₦"
@@ -95,57 +105,66 @@ export default function EditTransactionModal({
             setAmount(values.floatValue?.toString() ?? "")
           }
           placeholder="Amount"
-          className="rounded-full border p-4 focus:outline-none focus:ring-1 focus:ring-m-gray"
+          className="h-12 w-full rounded-full border border-input bg-transparent px-4 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         />
-        <select
-          value={categoryId}
-          onChange={(event) => setCategoryId(event.target.value)}
-          className="rounded-full border p-4 focus:outline-none focus:ring-1 focus:ring-m-gray"
+        <Select
+          value={categoryId || "uncategorized"}
+          onValueChange={(value) =>
+            setCategoryId(value === "uncategorized" ? "" : value)
+          }
         >
-          <option value="">Uncategorized</option>
-          {categories.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.title}
-            </option>
-          ))}
-        </select>
-        <textarea
+          <SelectTrigger className="h-12 w-full rounded-full px-4">
+            <SelectValue placeholder="Select a category" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="uncategorized">Uncategorized</SelectItem>
+            {categories.map((category) => (
+              <SelectItem key={category.id} value={category.id}>
+                {category.title}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Textarea
           maxLength={2000}
           value={description}
           onChange={(event) => setDescription(event.target.value)}
           placeholder="Description (optional)"
-          className="min-h-24 rounded-2xl border p-4 focus:outline-none focus:ring-1 focus:ring-m-gray"
+          className="min-h-24 rounded-2xl"
         />
         <div className="flex gap-2" role="group" aria-label="Transaction type">
-          <button
+          <Button
             type="button"
+            variant={isExpense ? "destructive" : "outline"}
+            className="h-auto flex-1 rounded-full py-3"
             aria-pressed={isExpense}
             onClick={() => setIsExpense(true)}
-            className={`flex-1 rounded-full border p-3 ${isExpense ? "bg-red-100 text-red-700" : ""}`}
           >
             Expense
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant={!isExpense ? "secondary" : "outline"}
+            className="h-auto flex-1 rounded-full py-3"
             aria-pressed={!isExpense}
             onClick={() => setIsExpense(false)}
-            className={`flex-1 rounded-full border p-3 ${!isExpense ? "bg-green-100 text-green-700" : ""}`}
           >
             Income
-          </button>
+          </Button>
         </div>
         <div className="flex gap-3">
-          <button
+          <Button
             type="button"
-            className="flex-1 rounded-full bg-muted p-3"
+            variant="outline"
+            className="h-auto flex-1 rounded-full py-3"
             onClick={onClose}
             disabled={isSaving}
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             type="submit"
-            className="flex-1 rounded-full bg-primary p-3 text-background disabled:opacity-50"
+            className="h-auto flex-1 rounded-full py-3"
             disabled={isSaving}
             aria-busy={isSaving}
           >
@@ -153,7 +172,7 @@ export default function EditTransactionModal({
               {isSaving && <Loader2 className="h-4 w-4 animate-spin" />}
               {isSaving ? "Saving…" : "Save changes"}
             </span>
-          </button>
+          </Button>
         </div>
       </form>
     </Modal>

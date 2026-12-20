@@ -2,11 +2,11 @@ import { NavLink } from "react-router-dom";
 import React, { useState } from "react";
 import { Home, Tags, PieChart, Receipt } from "lucide-react";
 import { useUser } from "./user/hooks/UserContext";
-import expenseTLogo from "../../assets/Icons and Logos/Gemini_Generated_Image_iojhbviojhbviojh.png";
 import ProfilePicUpload from "./user/components/ProfilePic";
 import EditUserDetails from "./user/components/EditDetails";
 import { motion } from "framer-motion";
 import { useSidebarStore } from "../../store/useSidebar";
+import { useIsMobile } from "../../hooks/useMobile";
 
 const Aside: React.FC = () => {
   const ASIDEITEMS = [
@@ -19,13 +19,14 @@ const Aside: React.FC = () => {
   const { isOpen, closeSidebar } = useSidebarStore();
   const { user } = useUser();
   const [isEditingInfo, setEditingInfo] = useState<boolean>(false);
+  const isMobile = useIsMobile();
 
   return (
     <>
       {isOpen && (
         <div
           onClick={closeSidebar}
-          className="backdrop-blur-lg fixed z-30 w-full h-full block lg:hidden"
+          className="backdrop-blur-sm fixed z-30 w-full h-full block lg:hidden"
         />
       )}
       {/* Mobile Toggle Button */}
@@ -36,36 +37,26 @@ const Aside: React.FC = () => {
         animate={{ x: 0, opacity: 1 }}
         transition={{ duration: 0.3, ease: "easeIn" }}
         className={`
-          fixed top-0 left-0 z-30 h-[99%]  w-[17rem] rounded-3xl m-1
+          fixed top-0 left-0 z-30 h-[99%]  w-[17rem]
           ${isOpen ? "translate-x-0" : "-translate-x-full"}
           lg:relative lg:translate-x-0
-          transition-transform duration-300 bg-background/40 ease-in-out
+          transition-transform duration-300  ease-in-out
           lg:w-[17rem] w-[20rem] p-6 lg:p-4
            flex flex-col items-start justify-center gap-9
           
-          
+          ${isMobile && "bg-background"}
         `}
       >
-        <div>
-          <a href="/">
-            <img
-              src={expenseTLogo}
-              alt=""
-              className="h-12 rounded-full w-[13rem] mr-2"
-            />
-          </a>
-        </div>
-
         <div className="w-full">
           <motion.div
-            className="flex items-center justify-start z-50 mb-1 rounded-full w-full p-3 bg-muted cursor-pointer hover:bg-muted transition-all duration-300"
+            className="flex items-center ml-3 z-50  rounded-full w-full p-2  cursor-pointer hover:bg-muted"
             onClick={() => setEditingInfo(true)}
             whileTap={{ scaleY: 1.1 }}
             transition={{ duration: 0.6 }}
           >
             <span className="flex items-center gap-2">
               <ProfilePicUpload />
-              <p className="">{user}</p>
+              <p className="text-sm">{user}</p>
             </span>
           </motion.div>
 

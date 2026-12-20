@@ -17,7 +17,7 @@ const Header = () => {
       <div className="flex gap-2 items-center">
         <IconButton icon="Search" />
         {isMobile && (
-          <IconButton icon={isOpen ? "X" : "Menu"} onClick={toggleSidebar} />
+          <IconButton icon={isOpen ? "X" : "Sidebar"} onClick={toggleSidebar} />
         )}
         <ThemeToggle />
       </div>

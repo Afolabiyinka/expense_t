@@ -1,8 +1,8 @@
 import { Filter } from "lucide-react";
 import CustomBtn from "../../../Website/Components/CustomBtn";
-import AddExpense from "../Components/AddExpense";
-import ExpenseCard from "../Components/ExpenseCard";
-import { useTransactionsHook } from "../Hooks/FinancesContext";
+import AddExpense from "../../../../modules/main/components/AddExpense";
+import ExpenseCard from "../../../../modules/main/components/ExpenseCard";
+import { useTransactionsHook } from "../../../../modules/main/hooks/FinancesContext";
 import { motion } from "framer-motion";
 
 const AllExpense = () => {
@@ -20,10 +20,12 @@ const AllExpense = () => {
       transition={{ duration: 0.3, ease: "easeIn" }}
       className="flex flex-col md:w-full w-full  h-full  gap-3  p-3 overflow-y-scroll"
     >
-      <div className="flex justify-between items-center p-2 flex-col md:flex-row gap-2">
+      <div className="flex justify-between md:items-center p-2 flex-col md:flex-row gap-2">
         <h1 className="text-xl font-semibold">Your Expenses</h1>
-        <div className="flex gap-2 items-center flex-col md:flex-row">
-          <CustomBtn startIcon="Filter" text="Filter" variant="outline" />
+        <div className="flex gap-2 md:items-center flex-col md:flex-row">
+          <span>
+            <CustomBtn startIcon="Filter" text="Filter" variant="outline" />
+          </span>
           <AddExpense />
         </div>
       </div>

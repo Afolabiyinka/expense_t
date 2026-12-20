@@ -5,7 +5,7 @@ import NotFound from "../Pages/App/NotFound";
 import OnBoarding from "../Pages/Website/OnBoarding";
 import { UserProvider } from "../Pages/App/user/hooks/UserContext";
 import AppLayout from "../Pages/Layouts/AppLayout";
-import { FinanceProvider } from "../Pages/App/Finances/Hooks/FinancesContext";
+import { FinanceProvider } from "../modules/main/hooks/FinancesContext";
 import Finances from "../Pages/App/Finances/Finances";
 import AllExpense from "../Pages/App/Finances/layouts/AllExpense";
 import Categories from "../Pages/App/categories/Categories";
@@ -56,7 +56,7 @@ const routes: RouteObject[] = [
     children: [
       { index: true, Component: Finances },
       { path: "finances", Component: Finances },
-      { path: "transactions", Component: AllExpense },
+      { path: "transactions", Component: Finances },
       { path: "categories", Component: Categories },
       { path: "graph", Component: Graphs },
       {

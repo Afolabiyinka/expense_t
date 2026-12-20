@@ -9,7 +9,7 @@ import {
 } from "@mui/material";
 import { Wallet, Plus } from "lucide-react";
 
-import { useTransactionsHook } from "../Hooks/FinancesContext";
+import { useTransactionsHook } from "../../../../modules/main/hooks/FinancesContext";
 import { NumericFormat } from "react-number-format";
 import { motion, AnimatePresence } from "framer-motion";
 import IconComponent from "../../../../components/Icon";

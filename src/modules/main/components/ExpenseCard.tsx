@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { NumericFormat } from "react-number-format";
-import { useTransactionsHook } from "../Hooks/FinancesContext";
-import IconComponent from "../../../../components/Icon";
-import CustomBtn from "../../../Website/Components/CustomBtn";
+import { useTransactionsHook } from "../hooks/FinancesContext";
+import IconComponent from "../../../components/Icon";
+import CustomBtn from "../../../Pages/Website/Components/CustomBtn";
 
 const ExpenseCard = ({ transaction }: any) => {
   const { deleteExpense } = useTransactionsHook();
@@ -26,9 +26,7 @@ const ExpenseCard = ({ transaction }: any) => {
               <IconComponent icon={transaction.icon} />
             </div>
             <div className="flex flex-col min-w-0">
-              <h2 className="font-semibold text-[1.05rem] sm:text-[1.1rem] truncate">
-                {transaction?.name}
-              </h2>
+              <h2 className="text-xl truncate">{transaction?.name}</h2>
             </div>
           </div>
 

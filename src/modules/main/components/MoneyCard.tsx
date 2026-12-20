@@ -15,9 +15,7 @@ const MoneyCard = ({ amount, income }: MoneyCardProps) => {
       <div
         className={`border rounded-full min-w-[12rem] p-1 flex ${income ? "bg-green-900/90 text-white" : "bg-destructive/80 text-white"}`}
       >
-        <IconButton color={income ? "success" : "error"} size="medium">
-          {income ? <p>+</p> : <p>-</p>}
-        </IconButton>
+        <IconButton size="medium">{income ? <p>+</p> : <p>-</p>}</IconButton>
         <span className="flex items-center justify-center gap-1 text-lg">
           <span className="">₦</span>
           <CountUp

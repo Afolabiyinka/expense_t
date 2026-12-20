@@ -1,6 +1,6 @@
 import ExpenseOverview from "./layouts/ExpenseOverview";
 import AllExpense from "./layouts/AllExpense";
-import { useTransactionsHook } from "./Hooks/FinancesContext";
+import { useTransactionsHook } from "../../../modules/main/hooks/FinancesContext";
 import EmptyExpenses from "./pages/EmptyExpenses";
 
 const Finances = () => {

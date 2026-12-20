@@ -10,7 +10,7 @@ const App = () => {
     document.body.classList.add(theme);
   }, [theme]);
   return (
-    <div className="font-[Inter]">
+    <div className="">
       <RoutesConfig />
     </div>
   );

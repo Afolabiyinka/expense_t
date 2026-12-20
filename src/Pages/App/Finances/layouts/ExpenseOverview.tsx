@@ -1,5 +1,5 @@
-import MoneyCard from "../Components/MoneyCard";
-import { useTransactionsHook } from "../Hooks/FinancesContext";
+import MoneyCard from "../../../../modules/main/components/MoneyCard";
+import { useTransactionsHook } from "../../../../modules/main/hooks/FinancesContext";
 import { motion } from "framer-motion";
 
 const ExpenseOverview = () => {

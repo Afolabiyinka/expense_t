@@ -1,6 +1,6 @@
 import { Wallet } from "lucide-react";
 import React from "react";
-import AddExpense from "../Components/AddExpense";
+import AddExpense from "../../../../modules/main/components/AddExpense";
 
 const EmptyExpenses = () => {
   return (

@@ -1,5 +1,5 @@
 import React from "react";
-import { useTransactionsHook } from "../Finances/Hooks/FinancesContext";
+import { useTransactionsHook } from "../../../modules/main/hooks/FinancesContext";
 import Categorycard from "./components/categorycard";
 import CustomBtn from "../../Website/Components/CustomBtn";
 import IconComponent from "../../../components/Icon";

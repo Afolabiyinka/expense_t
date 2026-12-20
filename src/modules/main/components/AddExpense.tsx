@@ -1,11 +1,11 @@
 import { MenuItem, Select, SelectChangeEvent } from "@mui/material";
-import { useTransactionsHook } from "../Hooks/FinancesContext";
-import useToastMessage from "../../../../libs/useToastMsg";
+import { useTransactionsHook } from "../hooks/FinancesContext";
+import useToastMessage from "../../../libs/useToastMsg";
 import { useState } from "react";
 import { NumericFormat } from "react-number-format";
-import IconComponent from "../../../../components/Icon";
-import CustomInput from "../../../../components/CustomInput";
-import CustomBtn from "../../../Website/Components/CustomBtn";
+import IconComponent from "../../../components/Icon";
+import CustomInput from "../../../components/CustomInput";
+import CustomBtn from "../../../Pages/Website/Components/CustomBtn";
 
 const AddExpense = () => {
   const {
@@ -129,7 +129,7 @@ const AddExpense = () => {
                 </Select>
               </div>
 
-              <div className="flex flex-col md:flex-row w-full justify-between items-center mt-4 gap-3">
+              <div className="flex flex-col md:flex-row w-full justify-between md:items-center mt-4 gap-3 ">
                 <CustomBtn
                   text="Cancel"
                   type="button"

@@ -1,85 +1,106 @@
-import { motion } from "framer-motion";
+import { useEffect, useState, type FormEvent } from "react";
 import ProfilePicUpload from "./ProfilePic";
 import { useUser } from "../hooks/UserContext";
 import CustomBtn from "../../../Website/Components/CustomBtn";
 import CustomInput from "../../../../components/CustomInput";
-import { useState } from "react";
 import useToastMessage from "../../../../libs/useToastMsg";
+import Modal from "../../../../components/Modal";
 
-interface editUserProps {
-  setEditingInfo: React.Dispatch<React.SetStateAction<boolean>>;
+interface EditUserDetailsProps {
+  open: boolean;
+  onClose: () => void;
 }
-const EditUserDetails = ({ setEditingInfo }: editUserProps) => {
+
+const EditUserDetails = ({ open, onClose }: EditUserDetailsProps) => {
   const { user, updateDisplayName, signOut } = useUser();
   const [displayName, setDisplayName] = useState(user);
   const [isSaving, setIsSaving] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
-  const { toastError, toastSuccess } = useToastMessage();
+  const { toastError, toastSuccess, toastRequestError } = useToastMessage();
+  const isBusy = isSaving || isSigningOut;
+
+  useEffect(() => {
+    if (open) setDisplayName(user);
+  }, [open, user]);
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const name = displayName.trim();
+    if (!name) {
+      toastError("Enter your name before saving.");
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      await updateDisplayName(name);
+      toastSuccess("Your name was updated.");
+      onClose();
+    } catch (error) {
+      toastRequestError(error, "Unable to update your name. Please try again.");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    setIsSigningOut(true);
+    try {
+      await signOut();
+    } catch (error) {
+      toastRequestError(error, "Unable to sign out. Please try again.");
+    } finally {
+      setIsSigningOut(false);
+    }
+  };
 
   return (
-    <motion.form
-      className="border bg-muted p-5 rounded-3xl  absolute  z-50 flex text-center flex-col justify-start items-start gap-5 w-full min-w-sm"
-      onSubmit={async (e) => {
-        e.preventDefault();
-        setIsSaving(true);
-        try {
-          await updateDisplayName(displayName);
-          toastSuccess("Your name was updated.");
-          setEditingInfo(false);
-        } catch (error) {
-          toastError(
-            error instanceof Error ? error.message : "Unable to update your name."
-          );
-        } finally {
-          setIsSaving(false);
-        }
-      }}
-      initial={{ y: -100 }}
-      animate={{ y: -100 }}
-      transition={{ delay: 0.1, duration: 0.5 }}
+    <Modal
+      open={open}
+      title="Edit your details"
+      onClose={onClose}
+      isCloseDisabled={isBusy}
     >
-      <h1 className="text-xl ">Edit your details</h1>
-      <span className="flex gap-2 items-center">
-        <ProfilePicUpload id="profile-pic" />
-        <label htmlFor="profile-pic">Profile Pic</label>
-      </span>
-      <CustomInput
-        type="text"
-        value={displayName}
-        startIcon="User"
-        onChange={setDisplayName}
-      />
-      <span className="flex  gap-3  items-center  w-full">
-        <CustomBtn
-          startIcon="LogOut"
-          text="Sign out"
-          type="button"
-          variant="destructive"
-          loading={isSigningOut}
-          disabled={isSaving}
-          onClick={async () => {
-            setIsSigningOut(true);
-            try {
-              await signOut();
-            } catch (error) {
-              toastError(
-                error instanceof Error ? error.message : "Unable to sign out."
-              );
-            } finally {
-              setIsSigningOut(false);
-            }
-          }}
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <div className="flex items-center gap-3">
+          <ProfilePicUpload id="profile-pic" />
+          <label htmlFor="profile-pic" className="cursor-pointer text-sm">
+            Change profile picture
+          </label>
+        </div>
+
+        <label htmlFor="profile-display-name" className="text-sm">
+          Display name
+        </label>
+        <CustomInput
+          id="profile-display-name"
+          type="text"
+          value={displayName}
+          startIcon="User"
+          onChange={setDisplayName}
         />
 
-        <CustomBtn
-          startIcon="Save"
-          text={isSaving ? "Saving…" : "Save Changes"}
-          type="submit"
-          loading={isSaving}
-          disabled={isSigningOut}
-        />
-      </span>
-    </motion.form>
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
+          <CustomBtn
+            startIcon="LogOut"
+            text={isSigningOut ? "Signing out…" : "Sign out"}
+            type="button"
+            variant="destructive"
+            loading={isSigningOut}
+            disabled={isSaving}
+            onClick={() => void handleSignOut()}
+          />
+          <CustomBtn
+            startIcon={isSaving ? undefined : "Save"}
+            text={isSaving ? "Saving…" : "Save changes"}
+            type="submit"
+            loading={isSaving}
+            disabled={isSigningOut}
+          />
+        </div>
+      </form>
+    </Modal>
   );
 };
+
 export default EditUserDetails;

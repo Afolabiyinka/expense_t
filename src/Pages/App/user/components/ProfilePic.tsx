@@ -1,25 +1,47 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useId, type ChangeEvent } from "react";
 import { Tooltip } from "@mui/material";
 import { Plus } from "lucide-react";
+import useToastMessage from "../../../../libs/useToastMsg";
 
 function ProfilePicUpload({ id }: { id?: string }) {
-  const [profilePic, setProfilePic] = useState(null);
+  const generatedId = useId();
+  const inputId = id ?? `profile-upload-${generatedId}`;
+  const [profilePic, setProfilePic] = useState<string | null>(null);
+  const { toastError, toastRequestError } = useToastMessage();
 
   useEffect(() => {
-    const savedPic: any = localStorage.getItem("profilePic");
-    if (savedPic) setProfilePic(savedPic);
-  }, [profilePic]);
+    const syncProfilePic = () => {
+      setProfilePic(localStorage.getItem("profilePic"));
+    };
+    syncProfilePic();
+    window.addEventListener("profilePicUpdated", syncProfilePic);
+    return () => window.removeEventListener("profilePicUpdated", syncProfilePic);
+  }, []);
 
-  const handleChange = (e: any) => {
-    const file = e.target.files[0];
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
     if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      toastError("Choose an image smaller than 2 MB.");
+      return;
+    }
 
     const reader = new FileReader();
-    reader.onloadend = () => {
-      const base64String: any = reader.result;
-      setProfilePic(base64String);
-
-      localStorage.setItem("profilePic", base64String);
+    reader.onerror = () => {
+      toastRequestError(reader.error, "Unable to read this image.");
+    };
+    reader.onload = () => {
+      if (typeof reader.result !== "string") {
+        toastError("Unable to read this image.");
+        return;
+      }
+      try {
+        localStorage.setItem("profilePic", reader.result);
+        setProfilePic(reader.result);
+        window.dispatchEvent(new Event("profilePicUpdated"));
+      } catch (error) {
+        toastRequestError(error, "Unable to save this image on your device.");
+      }
     };
     reader.readAsDataURL(file);
   };
@@ -30,8 +52,11 @@ function ProfilePicUpload({ id }: { id?: string }) {
       placement="top"
       arrow
     >
-      <div className="flex flex-col items-center gap-3" id={id}>
-        <label htmlFor="profile-upload" className="cursor-pointer">
+      <div
+        className="flex flex-col items-center gap-3"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <label htmlFor={inputId} className="cursor-pointer">
           {profilePic ? (
             <img
               src={profilePic}
@@ -39,16 +64,15 @@ function ProfilePicUpload({ id }: { id?: string }) {
               className="w-10 h-10 rounded-full object-cover hover:opacity-60"
             />
           ) : (
-            <label
-              htmlFor="profile-upload"
+            <span
               className="w-10 h-10 rounded-full  flex items-center justify-center border border-custom-border  cursor-pointer font-bold"
             >
               <Plus />
-            </label>
+            </span>
           )}
         </label>
         <input
-          id="profile-upload"
+          id={inputId}
           type="file"
           accept="image/*"
           onChange={handleChange}

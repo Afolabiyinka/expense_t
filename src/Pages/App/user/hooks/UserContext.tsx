@@ -7,6 +7,7 @@ import {
 } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { getSupabaseClient, isSupabaseConfigured } from "../../../../lib/supabase";
+import useToastMessage from "../../../../libs/useToastMsg";
 
 type AuthMode = "sign-in" | "sign-up";
 
@@ -16,7 +17,6 @@ interface UserContextProps {
   isLoading: boolean;
   isSubmitting: boolean;
   isConfigured: boolean;
-  authError: string;
   authMessage: string;
   submitAuth: (
     email: string,
@@ -44,8 +44,8 @@ export const UserProvider = ({ children }: UserProviderProps) => {
   const [session, setSession] = useState<Session | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [authError, setAuthError] = useState("");
   const [authMessage, setAuthMessage] = useState("");
+  const { toastRequestError } = useToastMessage();
 
   useEffect(() => {
     if (!isSupabaseConfigured) {
@@ -66,7 +66,9 @@ export const UserProvider = ({ children }: UserProviderProps) => {
 
     void supabase.auth.getSession().then(({ data, error }) => {
       if (!active) return;
-      if (error) setAuthError(error.message);
+      if (error) {
+        toastRequestError(error, "Unable to restore your session. Please sign in again.");
+      }
       setSession(data.session);
       setIsLoading(false);
     });
@@ -83,7 +85,6 @@ export const UserProvider = ({ children }: UserProviderProps) => {
     displayName: string,
     mode: AuthMode
   ) => {
-    setAuthError("");
     setAuthMessage("");
     setIsSubmitting(true);
 
@@ -109,8 +110,11 @@ export const UserProvider = ({ children }: UserProviderProps) => {
       setSession(data.session);
       return Boolean(data.session);
     } catch (error) {
-      setAuthError(
-        error instanceof Error ? error.message : "Unable to authenticate."
+      toastRequestError(
+        error,
+        mode === "sign-up"
+          ? "We couldn't create your account. Check your details and try again."
+          : "We couldn't sign you in. Check your email and password."
       );
       return false;
     } finally {
@@ -151,7 +155,6 @@ export const UserProvider = ({ children }: UserProviderProps) => {
         isLoading,
         isSubmitting,
         isConfigured: isSupabaseConfigured,
-        authError,
         authMessage,
         submitAuth,
         updateDisplayName,

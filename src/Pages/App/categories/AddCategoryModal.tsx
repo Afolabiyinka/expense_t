@@ -5,6 +5,7 @@ import {
   type categoriesProps,
 } from "../../../modules/main/hooks/FinancesContext";
 import useToastMessage from "../../../libs/useToastMsg";
+import Modal from "../../../components/Modal";
 
 interface AddCategoryModalProps {
   open: boolean;
@@ -18,15 +19,13 @@ export default function AddCategoryModal({
   onClose,
 }: AddCategoryModalProps) {
   const { addCategory, updateCategory } = useTransactionsHook();
-  const { toastError, toastSuccess } = useToastMessage();
+  const { toastError, toastSuccess, toastRequestError } = useToastMessage();
   const [title, setTitle] = useState(category?.title ?? "");
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     if (open) setTitle(category?.title ?? "");
   }, [category, open]);
-
-  if (!open) return null;
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -48,8 +47,11 @@ export default function AddCategoryModal({
       setTitle("");
       onClose();
     } catch (error) {
-      toastError(
-        error instanceof Error ? error.message : "Unable to add category."
+      toastRequestError(
+        error,
+        category
+          ? "Unable to update category. Please try again."
+          : "Unable to add category. Please try again."
       );
     } finally {
       setIsSaving(false);
@@ -57,18 +59,16 @@ export default function AddCategoryModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4"
-      onClick={onClose}
+    <Modal
+      open={open}
+      title={category ? "Edit category" : "Add a new category"}
+      onClose={onClose}
+      isCloseDisabled={isSaving}
     >
       <form
         onSubmit={handleSubmit}
-        onClick={(event) => event.stopPropagation()}
-        className="flex w-full max-w-md flex-col gap-4 rounded-3xl bg-background p-6"
+        className="flex flex-col gap-4"
       >
-        <h2 className="text-xl font-medium">
-          {category ? "Edit category" : "Add a new category"}
-        </h2>
         <input
           autoFocus
           required
@@ -104,6 +104,6 @@ export default function AddCategoryModal({
           </button>
         </div>
       </form>
-    </div>
+    </Modal>
   );
 }

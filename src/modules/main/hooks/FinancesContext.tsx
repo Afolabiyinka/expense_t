@@ -20,6 +20,7 @@ import {
   updateCategory as saveCategory,
   updateTransaction as saveTransaction,
 } from "../../../queries/finance";
+import useToastMessage from "../../../libs/useToastMsg";
 
 interface FinanceProviderProps {
   children: React.ReactNode;
@@ -101,6 +102,7 @@ export const useTransactionsHook = () => {
 
 export const FinanceProvider = ({ children }: FinanceProviderProps) => {
   const { session } = useUser();
+  const { toastRequestError } = useToastMessage();
   const userId = session?.user.id;
   const [transactions, setTransactions] = useState<Transactions>([]);
   const [categories, setCategories] = useState<Categories>([]);
@@ -151,9 +153,7 @@ export const FinanceProvider = ({ children }: FinanceProviderProps) => {
         })
       );
     } catch (error) {
-      setDataError(
-        error instanceof Error ? error.message : "Unable to load your finances."
-      );
+      setDataError("Your finances couldn't be loaded. Please try again.");
       throw error;
     } finally {
       setIsLoading(false);
@@ -161,8 +161,10 @@ export const FinanceProvider = ({ children }: FinanceProviderProps) => {
   }, [userId]);
 
   useEffect(() => {
-    void loadFinance().catch(() => undefined);
-  }, [loadFinance]);
+    void loadFinance().catch((error: unknown) =>
+      toastRequestError(error, "Unable to load your finances. Please try again.")
+    );
+  }, [loadFinance, toastRequestError]);
 
   const addTransaction = async () => {
     if (!userId) throw new Error("You must be signed in to add a transaction.");

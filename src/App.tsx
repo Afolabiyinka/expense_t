@@ -1,6 +1,7 @@
 import React from "react";
 import RoutesConfig from "./Config/routes-config";
 import { useTheme } from "./store/useTheme";
+import { Toaster } from "sonner";
 
 const App = () => {
   const { theme } = useTheme();
@@ -12,6 +13,7 @@ const App = () => {
   return (
     <div className="">
       <RoutesConfig />
+      <Toaster position="top-right" richColors />
     </div>
   );
 };

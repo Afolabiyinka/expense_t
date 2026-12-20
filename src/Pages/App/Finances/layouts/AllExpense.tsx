@@ -9,7 +9,7 @@ import useToastMessage from "../../../../libs/useToastMsg";
 const AllExpense = () => {
   const { transactions, searchQuery, setSearchQuery, searchResults, deleteExpense } =
     useTransactionsHook();
-  const { toastError } = useToastMessage();
+  const { toastRequestError } = useToastMessage();
 
   // Decide whether to show search results or all transactions
   const displayList =
@@ -44,10 +44,9 @@ const AllExpense = () => {
                       try {
                         await deleteExpense(transaction.id);
                       } catch (error) {
-                        toastError(
-                          error instanceof Error
-                            ? error.message
-                            : "Unable to delete transaction."
+                        toastRequestError(
+                          error,
+                          "Unable to delete transaction. Please try again."
                         );
                       }
                     }}

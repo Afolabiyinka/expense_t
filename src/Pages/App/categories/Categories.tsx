@@ -15,15 +15,13 @@ const Categories: React.FC = ({}) => {
   const [categoryDialog, setCategoryDialog] = useState<{
     category?: categoriesProps;
   } | null>(null);
-  const { toastError } = useToastMessage();
+  const { toastRequestError } = useToastMessage();
 
   const handleDelete = async (categoryId: string) => {
     try {
       await deleteCategory(categoryId);
     } catch (error) {
-      toastError(
-        error instanceof Error ? error.message : "Unable to delete category."
-      );
+      toastRequestError(error, "Unable to delete category. Please try again.");
     }
   };
 

@@ -60,11 +60,10 @@ const Aside: React.FC = () => {
             </span>
           </motion.div>
 
-          <div>
-            {isEditingInfo && (
-              <EditUserDetails setEditingInfo={setEditingInfo} />
-            )}
-          </div>
+          <EditUserDetails
+            open={isEditingInfo}
+            onClose={() => setEditingInfo(false)}
+          />
         </div>
 
         <nav className="flex flex-col gap-3 w-full  rounded-xl p-2">

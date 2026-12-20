@@ -14,7 +14,6 @@ const OnBoarding: React.FC = () => {
     isLoading,
     isSubmitting,
     isConfigured,
-    authError,
     authMessage,
     submitAuth,
   } = useUser();
@@ -96,11 +95,6 @@ const OnBoarding: React.FC = () => {
             <p role="alert" className="text-sm text-red-600">
               Supabase is not configured. Add the project URL and publishable
               key to your local environment before signing in.
-            </p>
-          )}
-          {authError && (
-            <p role="alert" className="text-sm text-red-600">
-              {authError}
             </p>
           )}
           {authMessage && (

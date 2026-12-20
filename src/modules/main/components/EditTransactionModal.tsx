@@ -1,8 +1,12 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Loader2 } from "lucide-react";
 import { NumericFormat } from "react-number-format";
-import { useTransactionsHook, type transactionsProps } from "../hooks/FinancesContext";
+import {
+  useTransactionsHook,
+  type transactionsProps,
+} from "../hooks/FinancesContext";
 import useToastMessage from "../../../libs/useToastMsg";
+import Modal from "../../../components/Modal";
 
 interface EditTransactionModalProps {
   transaction: transactionsProps;
@@ -16,7 +20,7 @@ export default function EditTransactionModal({
   onClose,
 }: EditTransactionModalProps) {
   const { categories, updateTransaction } = useTransactionsHook();
-  const { toastError, toastSuccess } = useToastMessage();
+  const { toastError, toastSuccess, toastRequestError } = useToastMessage();
   const [name, setName] = useState(transaction.name);
   const [amount, setAmount] = useState(String(transaction.amount));
   const [categoryId, setCategoryId] = useState(transaction.categoryId ?? "");
@@ -32,8 +36,6 @@ export default function EditTransactionModal({
     setIsExpense(transaction.status);
     setDescription(transaction.desc ?? "");
   }, [open, transaction]);
-
-  if (!open) return null;
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -55,8 +57,9 @@ export default function EditTransactionModal({
       toastSuccess("Transaction updated successfully.");
       onClose();
     } catch (error) {
-      toastError(
-        error instanceof Error ? error.message : "Unable to update transaction."
+      toastRequestError(
+        error,
+        "Unable to update transaction. Please try again."
       );
     } finally {
       setIsSaving(false);
@@ -64,16 +67,17 @@ export default function EditTransactionModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4"
-      onClick={onClose}
+    <Modal
+      open={open}
+      title="Edit transaction"
+      onClose={onClose}
+      isCloseDisabled={isSaving}
+      maxWidth="lg"
     >
       <form
         onSubmit={handleSubmit}
-        onClick={(event) => event.stopPropagation()}
-        className="flex w-full max-w-lg flex-col gap-4 rounded-3xl bg-background p-6"
+        className="flex flex-col gap-4"
       >
-        <h2 className="text-xl font-medium">Edit transaction</h2>
         <input
           required
           maxLength={120}
@@ -152,6 +156,6 @@ export default function EditTransactionModal({
           </button>
         </div>
       </form>
-    </div>
+    </Modal>
   );
 }
